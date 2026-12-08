@@ -1,0 +1,156 @@
+name: Render Post-It v2 Full HD (public parallel, zero-compromise)
+
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "Video = 1080x1920 Full HD, Preview = 540x960"
+        default: "Video"
+      frame_start:
+        description: "First frame"
+        default: "0"
+      frame_end:
+        description: "Last frame (1596 = full video)"
+        default: "1596"
+      chunks:
+        description: "Parallel chunks (1-20)"
+        default: "16"
+  push:
+    paths:
+      - ".render-trigger"
+
+permissions:
+  contents: read
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    outputs:
+      composition: ${{ steps.cfg.outputs.composition }}
+      frame_start: ${{ steps.cfg.outputs.frame_start }}
+      frame_end: ${{ steps.cfg.outputs.frame_end }}
+      chunks: ${{ steps.cfg.outputs.chunks }}
+      chunk_list: ${{ steps.cfg.outputs.chunk_list }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cfg
+        run: |
+          COMP="${{ inputs.composition }}"; FS="${{ inputs.frame_start }}"; FE="${{ inputs.frame_end }}"; CH="${{ inputs.chunks }}"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            COMP=$(grep -E '^composition=' .render-trigger | cut -d= -f2 || echo Video)
+            FS=$(grep -E '^frame_start=' .render-trigger | cut -d= -f2 || echo 0)
+            FE=$(grep -E '^frame_end=' .render-trigger | cut -d= -f2 || echo 1596)
+            CH=$(grep -E '^chunks=' .render-trigger | cut -d= -f2 || echo 16)
+          fi
+          COMP=${COMP:-Video}; FS=${FS:-0}; FE=${FE:-1596}; CH=${CH:-16}
+          LIST=$(python3 -c "import json;print(json.dumps(list(range($CH))))")
+          echo "composition=$COMP" >> $GITHUB_OUTPUT
+          echo "frame_start=$FS" >> $GITHUB_OUTPUT
+          echo "frame_end=$FE" >> $GITHUB_OUTPUT
+          echo "chunks=$CH" >> $GITHUB_OUTPUT
+          echo "chunk_list=$LIST" >> $GITHUB_OUTPUT
+          echo "Config: $COMP frames $FS-$FE chunks $CH"
+
+  render-chunk:
+    needs: config
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJSON(needs.config.outputs.chunk_list) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install Chrome deps + ffmpeg
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg
+      - run: npm ci --no-audit --no-fund
+      - name: Render my chunk (full post chain, full character lighting)
+        env:
+          VIDEO: 02_post_it
+          REMOTION_LOOK: full
+        run: |
+          FS=${{ needs.config.outputs.frame_start }}
+          FE=${{ needs.config.outputs.frame_end }}
+          CHUNKS=${{ needs.config.outputs.chunks }}
+          RANGE=$(( FE - FS + 1 ))
+          PER=$(( (RANGE + CHUNKS - 1) / CHUNKS ))
+          START=$(( FS + ${{ matrix.chunk }} * PER ))
+          END=$(( START + PER - 1 ))
+          if [ $END -gt $FE ]; then END=$FE; fi
+          EXPECT=$(( END - START + 1 ))
+          echo "Chunk ${{ matrix.chunk }}: frames $START-$END (expect $EXPECT)"
+          time npx remotion render src/index.ts ${{ needs.config.outputs.composition }} out/frames \
+            --sequence --image-format=png --frames=$START-$END \
+            --gl=swangle --concurrency=4 --timeout=240000
+          python3 - "$START" "$EXPECT" <<'PY'
+          import os, re, sys
+          start, expect = int(sys.argv[1]), int(sys.argv[2])
+          files = [f for f in os.listdir('out/frames') if f.endswith('.png')]
+          def idx(f):
+              return int(re.findall(r'\d+', f)[-1])
+          files.sort(key=idx)
+          got = [idx(f) for f in files]
+          want = list(range(start, start + expect))
+          assert got == want, f"frame indices mismatch: got {got[:3]}..{got[-3:]} n={len(got)}, want {want[0]}..{want[-1]} n={expect}"
+          for i, f in enumerate(files):
+              os.rename(f'out/frames/{f}', f'out/frames/frame-{i:04d}.png')
+          print(f"OK: {expect} contiguous frames, indices {want[0]}-{want[-1]}")
+          PY
+          ffmpeg -y -framerate 30 -i out/frames/frame-%04d.png \
+            -c:v libx264 -crf 0 -preset veryfast -pix_fmt yuv420p \
+            segment-${{ matrix.chunk }}.mp4
+          SEGFRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 segment-${{ matrix.chunk }}.mp4)
+          echo "segment frames=$SEGFRAMES expect=$EXPECT"
+          test "$SEGFRAMES" = "$EXPECT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: segment-${{ matrix.chunk }}
+          path: segment-${{ matrix.chunk }}.mp4
+          retention-days: 1
+
+  stitch:
+    needs: [config, render-chunk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: segments
+          merge-multiple: true
+      - name: Concat lossless segments, single final encode, verify
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          cd segments
+          ls segment-*.mp4 | wc -l
+          for f in $(ls segment-*.mp4 | sort -t- -k2 -n); do echo "file '$f'" >> concat.txt; done
+          cat concat.txt
+          ffmpeg -y -f concat -safe 0 -i concat.txt -c copy lossless.mp4
+          ffmpeg -y -i lossless.mp4 -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -movflags +faststart ../02_post_it_v2_fullhd.mp4
+          cd ..
+          FS=${{ needs.config.outputs.frame_start }}; FE=${{ needs.config.outputs.frame_end }}
+          EXPECT=$(( FE - FS + 1 ))
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 02_post_it_v2_fullhd.mp4)
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 02_post_it_v2_fullhd.mp4)
+          echo "frames=$FRAMES expect=$EXPECT duration=$DUR"
+          test "$FRAMES" = "$EXPECT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: postit-v2-final
+          path: 02_post_it_v2_fullhd.mp4
+          retention-days: 7
+      - name: Delete chunk segment artifacts (keep storage near zero)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+            --jq '.artifacts[] | select(.name | startswith("segment-")) | .id' \
+          | while read -r id; do
+              gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
+            done
