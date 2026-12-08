@@ -15,6 +15,9 @@ on:
       chunks:
         description: "Parallel chunks (1-20)"
         default: "16"
+      video:
+        description: "Video folder under src/videos"
+        default: "02_post_it"
   push:
     paths:
       - ".render-trigger"
@@ -31,25 +34,28 @@ jobs:
       frame_end: ${{ steps.cfg.outputs.frame_end }}
       chunks: ${{ steps.cfg.outputs.chunks }}
       chunk_list: ${{ steps.cfg.outputs.chunk_list }}
+      video: ${{ steps.cfg.outputs.video }}
     steps:
       - uses: actions/checkout@v4
       - id: cfg
         run: |
-          COMP="${{ inputs.composition }}"; FS="${{ inputs.frame_start }}"; FE="${{ inputs.frame_end }}"; CH="${{ inputs.chunks }}"
+          COMP="${{ inputs.composition }}"; FS="${{ inputs.frame_start }}"; FE="${{ inputs.frame_end }}"; CH="${{ inputs.chunks }}"; VID="${{ inputs.video }}"
           if [ "${{ github.event_name }}" = "push" ]; then
             COMP=$(grep -E '^composition=' .render-trigger | cut -d= -f2 || echo Video)
             FS=$(grep -E '^frame_start=' .render-trigger | cut -d= -f2 || echo 0)
             FE=$(grep -E '^frame_end=' .render-trigger | cut -d= -f2 || echo 1596)
             CH=$(grep -E '^chunks=' .render-trigger | cut -d= -f2 || echo 16)
+            VID=$(grep -E '^video=' .render-trigger | cut -d= -f2 || echo 02_post_it)
           fi
-          COMP=${COMP:-Video}; FS=${FS:-0}; FE=${FE:-1596}; CH=${CH:-16}
+          COMP=${COMP:-Video}; FS=${FS:-0}; FE=${FE:-1596}; CH=${CH:-16}; VID=${VID:-02_post_it}
           LIST=$(python3 -c "import json;print(json.dumps(list(range($CH))))")
           echo "composition=$COMP" >> $GITHUB_OUTPUT
           echo "frame_start=$FS" >> $GITHUB_OUTPUT
           echo "frame_end=$FE" >> $GITHUB_OUTPUT
           echo "chunks=$CH" >> $GITHUB_OUTPUT
           echo "chunk_list=$LIST" >> $GITHUB_OUTPUT
-          echo "Config: $COMP frames $FS-$FE chunks $CH"
+          echo "video=$VID" >> $GITHUB_OUTPUT
+          echo "Config: $COMP frames $FS-$FE chunks $CH video $VID"
 
   render-chunk:
     needs: config
@@ -71,7 +77,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Render my chunk (full post chain, full character lighting)
         env:
-          VIDEO: 02_post_it
+          VIDEO: ${{ needs.config.outputs.video }}
           REMOTION_LOOK: full
         run: |
           FS=${{ needs.config.outputs.frame_start }}
