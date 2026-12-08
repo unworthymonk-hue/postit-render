@@ -1,5 +1,6 @@
 composition=Video
-frame_start=300
-frame_end=339
-chunks=1
-run=2
+frame_start=0
+frame_end=1596
+chunks=16
+video=02_post_it
+run=3
