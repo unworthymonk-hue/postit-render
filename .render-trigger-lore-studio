@@ -1,5 +1,5 @@
-composition=Demo10s
+composition=AssetPreviewBoard
 frame_start=0
-frame_end=299
-chunks=6
-run=5
+frame_end=0
+chunks=1
+run=6
