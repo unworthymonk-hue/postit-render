@@ -1,0 +1,102 @@
+name: Render lore motion studio (parallel)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.render-trigger-lore-studio'
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    outputs:
+      composition: ${{ steps.parse.outputs.composition }}
+      frame_start: ${{ steps.parse.outputs.frame_start }}
+      frame_end: ${{ steps.parse.outputs.frame_end }}
+      chunks: ${{ steps.parse.outputs.chunks }}
+      matrix: ${{ steps.parse.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: parse
+        shell: bash
+        run: |
+          set -euo pipefail
+          get() { grep -E "^$1=" .render-trigger-lore-studio | tail -1 | cut -d= -f2- | tr -d ' \r' || true; }
+          COMP=$(get composition); FS=$(get frame_start); FE=$(get frame_end); CH=$(get chunks)
+          COMP=${COMP:-Demo10s}; FS=${FS:-0}; FE=${FE:-299}; CH=${CH:-6}
+          TOTAL=$((FE - FS + 1)); PER=$(( (TOTAL + CH - 1) / CH ))
+          MATRIX=$(python3 -c "import json;fs,fe,ch,per=$FS,$FE,$CH,$PER;items=[{'chunk':i,'start':fs+i*per,'end':min(fe,fs+i*per+per-1)} for i in range(ch) if fs+i*per<=fe];print(json.dumps({'include':items}))")
+          {
+            echo "composition=$COMP"; echo "frame_start=$FS"; echo "frame_end=$FE"; echo "chunks=$CH"; echo "matrix=$MATRIX"
+          } >> "$GITHUB_OUTPUT"
+
+  render-chunk:
+    needs: config
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.config.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: lore-motion-studio/package-lock.json
+      - name: Install Chrome deps and ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 > /dev/null
+      - name: Install dependencies
+        working-directory: lore-motion-studio
+        run: npm ci --no-audit --no-fund
+      - name: Render chunk frames
+        working-directory: lore-motion-studio
+        run: |
+          set -euo pipefail
+          npx remotion render src/index.ts ${{ needs.config.outputs.composition }} out/frames-${{ matrix.chunk }} --sequence --image-format=png --frames=${{ matrix.start }}-${{ matrix.end }} --gl=swangle --concurrency=4
+          COUNT=$(ls out/frames-${{ matrix.chunk }}/*.png | wc -l)
+          EXPECT=$(( ${{ matrix.end }} - ${{ matrix.start }} + 1 ))
+          echo "frames rendered: $COUNT expected: $EXPECT"
+          test "$COUNT" -eq "$EXPECT"
+      - name: Encode lossless segment
+        working-directory: lore-motion-studio
+        run: |
+          set -euo pipefail
+          ls out/frames-${{ matrix.chunk }}/ | head -3
+          ffmpeg -y -framerate 30 -pattern_type glob -i 'out/frames-${{ matrix.chunk }}/*.png' -c:v libx264 -crf 0 -pix_fmt yuv420p segment-${{ matrix.chunk }}.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 segment-${{ matrix.chunk }}.mp4)
+          EXPECT=$(( ${{ matrix.end }} - ${{ matrix.start }} + 1 ))
+          echo "segment frames: $FRAMES expected: $EXPECT"
+          test "$FRAMES" -eq "$EXPECT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lore-studio-segment-${{ matrix.chunk }}
+          path: lore-motion-studio/segment-${{ matrix.chunk }}.mp4
+          retention-days: 3
+
+  stitch:
+    needs: [config, render-chunk]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lore-studio-segment-*
+          merge-multiple: true
+      - name: Stitch and encode final
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          ls segment-*.mp4 | sort -t- -k3 -n | sed "s/^/file '/;s/$/'/" > list.txt
+          cat list.txt
+          ffmpeg -y -f concat -safe 0 -i list.txt -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart lore-studio-1080p.mp4
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 lore-studio-1080p.mp4)
+          EXPECT=$(( ${{ needs.config.outputs.frame_end }} - ${{ needs.config.outputs.frame_start }} + 1 ))
+          echo "final frames: $FRAMES expected: $EXPECT"
+          test "$FRAMES" -eq "$EXPECT"
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate -of csv=p=0 lore-studio-1080p.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lore-studio-final
+          path: lore-studio-1080p.mp4
+          retention-days: 7
