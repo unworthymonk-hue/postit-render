@@ -3,6 +3,7 @@ import { AbsoluteFill } from "remotion";
 import { StoryXCharacterRig, ExpressionType } from "./references/StoryXCharacterRig";
 import { VillageExteriorSet, WarBurningVillageBackdrop, EditorialEuropeMap } from "./references/StoryXPropsAndSets";
 import { OpaqueChapterCard } from "./references/StoryXHudAndEnvironments";
+import { Stage } from "./Stage";
 
 const EXPRESSIONS: ExpressionType[] = ["stern", "angry", "sad", "smirk", "calm_smile", "shocked"];
 
@@ -27,16 +28,17 @@ const Tile: React.FC<{ col: number; row: number; children: React.ReactNode }> = 
 export const AssetPreviewBoard: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "#111" }}>
     <Tile col={0} row={0}>
-      <VillageExteriorSet />
+      <Stage><VillageExteriorSet /></Stage>
     </Tile>
     <Tile col={1} row={0}>
-      <WarBurningVillageBackdrop bgBlurPx={7} />
+      <Stage><WarBurningVillageBackdrop bgBlurPx={7} /></Stage>
     </Tile>
     <Tile col={0} row={1}>
-      <EditorialEuropeMap />
+      <Stage><EditorialEuropeMap /></Stage>
     </Tile>
     <Tile col={1} row={1}>
-      <div style={{ position: "absolute", inset: 0, background: "#0B0B0D" }}>
+      <Stage>
+        <rect x={0} y={0} width={1920} height={1080} fill="#0B0B0D" />
         {EXPRESSIONS.map((expr, i) => (
           <StoryXCharacterRig
             key={expr}
@@ -51,7 +53,7 @@ export const AssetPreviewBoard: React.FC = () => (
             lookTargetX={i % 2 === 0 ? 0.6 : -0.6}
           />
         ))}
-      </div>
+      </Stage>
     </Tile>
   </AbsoluteFill>
 );
