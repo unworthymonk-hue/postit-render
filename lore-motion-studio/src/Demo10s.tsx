@@ -68,7 +68,9 @@ const SceneWar: React.FC = () => (
         hairStyle="helmet"
       />
       <EdgeAnchoredReachingArm side="right" enterFrame={18} targetHandX={1275} targetHandY={545}>
-        <VectorRifle />
+        <g transform="rotate(90)">
+          <VectorRifle />
+        </g>
       </EdgeAnchoredReachingArm>
     </Stage>
     <AtmosphereLayer mode="embers" />
