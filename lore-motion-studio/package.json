@@ -1,19 +1,24 @@
 {
-  "name": "lore-motion-studio",
+  "name": "lore-motion-comic-studio",
   "version": "4.0.0",
   "private": true,
+  "description": "Studio-grade 2D editorial vector motion-comic animation engine (Remotion + React + TypeScript + Precision SVG)",
   "scripts": {
-    "dev": "remotion studio src/index.ts",
-    "typecheck": "tsc --noEmit"
+    "dev": "remotion studio",
+    "typecheck": "tsc --noEmit",
+    "render:demo": "remotion render Demo10s out/demo_1080p.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --audio-bitrate=320k",
+    "render:demo:4k": "remotion render Demo10s out/demo_4k.mp4 --scale=2 --codec=h264 --crf=15 --pixel-format=yuv420p --audio-bitrate=320k",
+    "render:preview": "remotion render AssetPreviewBoard out/asset_preview_board.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p"
   },
   "dependencies": {
-    "@remotion/cli": "^4.0.200",
+    "@remotion/cli": "^4.0.535",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "remotion": "^4.0.200"
+    "remotion": "^4.0.535"
   },
   "devDependencies": {
-    "@types/react": "^18.3.3",
-    "typescript": "^5.4.5"
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.5",
+    "typescript": "^5.7.2"
   }
 }

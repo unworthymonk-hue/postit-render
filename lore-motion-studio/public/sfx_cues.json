@@ -1,0 +1,70 @@
+{
+  "project": "Demo10s \u2014 Story of the Soldier",
+  "fps": 30,
+  "duration_seconds": 10.0,
+  "cues": [
+    {
+      "frame": 0,
+      "timestamp_sec": 0.0,
+      "sfx_type": "ambience_village",
+      "description": "Soft rural morning breeze & distant village ambience",
+      "volume": 0.25
+    },
+    {
+      "frame": 18,
+      "timestamp_sec": 0.6,
+      "sfx_type": "ui_pop_soft",
+      "description": "Subtle pop as THE BROTHER NamePill springs in",
+      "volume": 0.45
+    },
+    {
+      "frame": 75,
+      "timestamp_sec": 2.5,
+      "sfx_type": "low_cinematic_hit",
+      "description": "Hard cut into THE WAR + distant fire crackle bed",
+      "volume": 0.75
+    },
+    {
+      "frame": 91,
+      "timestamp_sec": 3.03,
+      "sfx_type": "rifle_slide_clack",
+      "description": "Arm slides in holding rifle (metallic bolt/wood grip sound)",
+      "volume": 0.7
+    },
+    {
+      "frame": 156,
+      "timestamp_sec": 5.2,
+      "sfx_type": "paper_map_whoosh",
+      "description": "Hard cut to Editorial Europe Map",
+      "volume": 0.6
+    },
+    {
+      "frame": 170,
+      "timestamp_sec": 5.67,
+      "sfx_type": "marker_draw",
+      "description": "Subtle pen/chalk trace as red Adriatic crossing route animates",
+      "volume": 0.4
+    },
+    {
+      "frame": 202,
+      "timestamp_sec": 6.73,
+      "sfx_type": "rubber_stamp_slam",
+      "description": "Heavy ink stamp impact synced with CameraRig XY shake",
+      "volume": 0.9
+    },
+    {
+      "frame": 234,
+      "timestamp_sec": 7.8,
+      "sfx_type": "tension_riser_hit",
+      "description": "Cut to weathered survivor sunburst portrait",
+      "volume": 0.7
+    },
+    {
+      "frame": 270,
+      "timestamp_sec": 9.0,
+      "sfx_type": "chapter_card_boom",
+      "description": "Deep sub-bass boom on CHAPTER I \u2014 THE SURVIVOR card",
+      "volume": 0.85
+    }
+  ]
+}
