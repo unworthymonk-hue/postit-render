@@ -1,0 +1,19 @@
+{
+  "name": "lore-motion-studio",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.200"
+  },
+  "devDependencies": {
+    "@remotion/cli": "^4.0.200",
+    "@types/react": "^18.3.0",
+    "typescript": "^5.4.0"
+  }
+}
