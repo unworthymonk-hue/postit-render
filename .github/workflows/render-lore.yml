@@ -25,16 +25,7 @@ jobs:
           COMP=$(get composition); FS=$(get frame_start); FE=$(get frame_end); CH=$(get chunks)
           COMP=${COMP:-Demo10s}; FS=${FS:-0}; FE=${FE:-299}; CH=${CH:-6}
           TOTAL=$((FE - FS + 1)); PER=$(( (TOTAL + CH - 1) / CH ))
-          MATRIX=$(python3 -c "
-          import json
-          fs,fe,ch,per=$FS,$FE,$CH,$PER
-          items=[]
-          for i in range(ch):
-              s=fs+i*per; e=min(fe, s+per-1)
-              if s>fe: break
-              items.append({'chunk':i,'start':s,'end':e})
-          print(json.dumps({'include':items}))
-          ")
+          MATRIX=$(python3 -c "import json;fs,fe,ch,per=$FS,$FE,$CH,$PER;items=[{'chunk':i,'start':fs+i*per,'end':min(fe,fs+i*per+per-1)} for i in range(ch) if fs+i*per<=fe];print(json.dumps({'include':items}))")
           {
             echo "composition=$COMP"; echo "frame_start=$FS"; echo "frame_end=$FE"; echo "chunks=$CH"; echo "matrix=$MATRIX"
           } >> "$GITHUB_OUTPUT"
