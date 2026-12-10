@@ -54,7 +54,7 @@ jobs:
         working-directory: diorama-watchfire-demo
         run: |
           set -euo pipefail
-          npx remotion render src/index.ts ${{ needs.config.outputs.composition }} out/frames-${{ matrix.chunk }} --sequence --image-format=png --frames=${{ matrix.start }}-${{ matrix.end }} --gl=swangle --concurrency=4
+          npx remotion render src/index.ts ${{ needs.config.outputs.composition }} out/frames-${{ matrix.chunk }} --sequence --image-format=png --frames=${{ matrix.start }}-${{ matrix.end }} --gl=swangle --concurrency=2 --timeout=180000
           COUNT=$(ls out/frames-${{ matrix.chunk }}/*.png | wc -l)
           EXPECT=$(( ${{ matrix.end }} - ${{ matrix.start }} + 1 ))
           echo "frames rendered: $COUNT expected: $EXPECT"
