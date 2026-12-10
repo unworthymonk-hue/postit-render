@@ -1,26 +1,10 @@
 {
   "fps": 30,
-  "note": "Frame numbers are on the global Demo10s timeline. Drop your own SFX files in public/ and wire them with <Audio> + <Sequence from={frame}>.",
   "cues": [
-    { "frame": 0,   "sfx": "fire_crackle_loop", "note": "campfire bed, runs through shot 1" },
-    { "frame": 4,   "sfx": "footstep_snow", "note": "kid stride, repeats about every 8 frames until f66" },
-    { "frame": 12,  "sfx": "footstep_snow" },
-    { "frame": 21,  "sfx": "footstep_snow" },
-    { "frame": 29,  "sfx": "footstep_snow" },
-    { "frame": 37,  "sfx": "footstep_snow" },
-    { "frame": 46,  "sfx": "footstep_snow" },
-    { "frame": 54,  "sfx": "footstep_snow" },
-    { "frame": 62,  "sfx": "footstep_snow" },
-    { "frame": 66,  "sfx": "cloth_rustle", "note": "kid lifts bread" },
-    { "frame": 92,  "sfx": "bread_bite" },
-    { "frame": 96,  "sfx": "chew_soft" },
-    { "frame": 102, "sfx": "wind_cliff_loop", "note": "cut to cliff, wind bed through shot 2" },
-    { "frame": 118, "sfx": "wood_creak", "note": "foreground trunk wipe clears" },
-    { "frame": 150, "sfx": "distant_horn", "note": "patrol marching in the valley" },
-    { "frame": 198, "sfx": "snow_wind_loop", "note": "hard cut to confrontation" },
-    { "frame": 200, "sfx": "armored_footstep", "note": "guard steps in" },
-    { "frame": 206, "sfx": "impact_thud", "note": "matches camera impact shake" },
-    { "frame": 214, "sfx": "teeth_chatter_loop", "note": "kid shivering" },
-    { "frame": 268, "sfx": "chapter_sting", "note": "opaque chapter card" }
+    { "frame": 0,   "timestamp_sec": 0.0,  "sfx_type": "campfire_crackle_bed", "volume": 0.4 },
+    { "frame": 26,  "timestamp_sec": 0.87, "sfx_type": "bread_bite_crunch",    "volume": 0.6 },
+    { "frame": 94,  "timestamp_sec": 3.13, "sfx_type": "fast_whip_whoosh",     "volume": 0.7 },
+    { "frame": 198, "timestamp_sec": 6.6,  "sfx_type": "heavy_boot_impact",    "volume": 0.8 },
+    { "frame": 270, "timestamp_sec": 9.0,  "sfx_type": "chapter_sub_boom",     "volume": 0.85 }
   ]
 }
