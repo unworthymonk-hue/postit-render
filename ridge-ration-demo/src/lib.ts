@@ -1,57 +1,31 @@
-import {Easing} from 'remotion';
-
-export const FPS = 30;
-export const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-
-export const easeOut = Easing.bezier(0.22, 1, 0.36, 1);
-export const easeInOut = Easing.bezier(0.65, 0, 0.35, 1);
-export const easeIn = Easing.bezier(0.55, 0, 1, 0.45);
-
-/** 0..1 progress of frame f between a and b with easing. */
-export const seg = (
-  f: number,
-  a: number,
-  b: number,
-  ease: (t: number) => number = easeInOut
-) => ease(clamp01((f - a) / (b - a)));
-
-/** Deterministic pseudo-random in [0,1). Replaces Math.random (renders must be repeatable). */
-export const hash = (n: number) => {
-  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return s - Math.floor(s);
+export const INK = '#1b110f';
+export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const ease = (t: number) => { const c = clamp(t); return c * c * (3 - 2 * c); };
+/** eased 0..1 progress of frame f between frames a and b */
+export const prog = (f: number, a: number, b: number) => ease((f - a) / (b - a));
+/** keyframes: [[frame, value], ...] */
+export const key = (f: number, k: [number, number][]) => {
+  if (f <= k[0][0]) return k[0][1];
+  for (let i = 1; i < k.length; i++)
+    if (f <= k[i][0]) return lerp(k[i - 1][1], k[i][1], prog(f, k[i - 1][0], k[i][0]));
+  return k[k.length - 1][1];
 };
-
-/** Exponentially damped oscillation used for impact shakes. */
-export const damped = (t: number, amp: number, k = 0.35, freq = 1.7) =>
-  t < 0 ? 0 : amp * Math.exp(-t * k) * Math.cos(t * freq);
-
-/**
- * Two-bone IK. Angles are returned in the rig's rotate() convention:
- * rotate(0) points straight down, positive = clockwise (limb swings backward when facing right).
- * bend = +1 keeps the elbow below the shoulder->target line.
- */
-export function twoBone(
-  sx: number,
-  sy: number,
-  tx: number,
-  ty: number,
-  l1: number,
-  l2: number,
-  bend = 1
-) {
-  const dx = tx - sx;
-  const dy = ty - sy;
-  const d = Math.hypot(dx, dy);
-  const dd = Math.min(l1 + l2 - 0.01, Math.max(Math.abs(l1 - l2) + 0.01, d));
+/** deterministic pseudo-random 0..1 */
+export const rand = (i: number) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+export type P = [number, number];
+/** two-bone IK. returns [joint, end] */
+export const ik = (s: P, t: P, a: number, b: number, sign: number): [P, P] => {
+  const dx = t[0] - s[0], dy = t[1] - s[1];
+  const d = clamp(Math.hypot(dx, dy), Math.abs(a - b) + 0.5, a + b - 0.5);
   const base = Math.atan2(dy, dx);
-  const cosA = (l1 * l1 + dd * dd - l2 * l2) / (2 * l1 * dd);
-  const A = Math.acos(Math.min(1, Math.max(-1, cosA)));
-  const a1 = base + bend * A;
-  const ex = sx + l1 * Math.cos(a1);
-  const ey = sy + l1 * Math.sin(a1);
-  const a2 = Math.atan2(ty - ey, tx - ex);
-  const U = (a1 * 180) / Math.PI - 90;
-  const F = (a2 * 180) / Math.PI - 90 - U;
-  return {U, F};
-}
+  const ang = base + sign * Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
+  return [[s[0] + a * Math.cos(ang), s[1] + a * Math.sin(ang)], [s[0] + d * Math.cos(base), s[1] + d * Math.sin(base)]];
+};
+/** tapered capsule path between two joints, with rounded caps */
+export const capsule = (p: P, q: P, r1: number, r2: number) => {
+  const th = Math.atan2(q[1] - p[1], q[0] - p[0]);
+  const be = Math.acos(clamp((r1 - r2) / Math.max(1, Math.hypot(q[0] - p[0], q[1] - p[1])), -1, 1));
+  const at = (c: P, r: number, a: number) => `${(c[0] + r * Math.cos(a)).toFixed(1)} ${(c[1] + r * Math.sin(a)).toFixed(1)}`;
+  return `M${at(p, r1, th + be)} L${at(q, r2, th + be)} A${r2} ${r2} 0 ${2 * be > Math.PI ? 1 : 0} 0 ${at(q, r2, th - be)} L${at(p, r1, th - be)} A${r1} ${r1} 0 ${2 * be < Math.PI ? 1 : 0} 0 ${at(p, r1, th + be)}Z`;
+};
