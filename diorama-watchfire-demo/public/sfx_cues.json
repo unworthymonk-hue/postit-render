@@ -1,0 +1,26 @@
+{
+  "fps": 30,
+  "note": "Frame numbers are on the global Demo10s timeline. Drop your own SFX files in public/ and wire them with <Audio> + <Sequence from={frame}>.",
+  "cues": [
+    { "frame": 0,   "sfx": "fire_crackle_loop", "note": "campfire bed, runs through shot 1" },
+    { "frame": 4,   "sfx": "footstep_snow", "note": "kid stride, repeats about every 8 frames until f66" },
+    { "frame": 12,  "sfx": "footstep_snow" },
+    { "frame": 21,  "sfx": "footstep_snow" },
+    { "frame": 29,  "sfx": "footstep_snow" },
+    { "frame": 37,  "sfx": "footstep_snow" },
+    { "frame": 46,  "sfx": "footstep_snow" },
+    { "frame": 54,  "sfx": "footstep_snow" },
+    { "frame": 62,  "sfx": "footstep_snow" },
+    { "frame": 66,  "sfx": "cloth_rustle", "note": "kid lifts bread" },
+    { "frame": 92,  "sfx": "bread_bite" },
+    { "frame": 96,  "sfx": "chew_soft" },
+    { "frame": 102, "sfx": "wind_cliff_loop", "note": "cut to cliff, wind bed through shot 2" },
+    { "frame": 118, "sfx": "wood_creak", "note": "foreground trunk wipe clears" },
+    { "frame": 150, "sfx": "distant_horn", "note": "patrol marching in the valley" },
+    { "frame": 198, "sfx": "snow_wind_loop", "note": "hard cut to confrontation" },
+    { "frame": 200, "sfx": "armored_footstep", "note": "guard steps in" },
+    { "frame": 206, "sfx": "impact_thud", "note": "matches camera impact shake" },
+    { "frame": 214, "sfx": "teeth_chatter_loop", "note": "kid shivering" },
+    { "frame": 268, "sfx": "chapter_sting", "note": "opaque chapter card" }
+  ]
+}
