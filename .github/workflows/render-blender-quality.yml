@@ -1,0 +1,146 @@
+name: Render Blender Quality Test (Eevee, parallel)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "preview = 540x960/16spp, final = 1080x1920/48spp"
+        default: "preview"
+      chunks:
+        description: "Parallel chunks"
+        default: "12"
+  push:
+    paths:
+      - ".render-trigger-blender"
+
+permissions:
+  contents: read
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.cfg.outputs.mode }}
+      chunks: ${{ steps.cfg.outputs.chunks }}
+      chunk_list: ${{ steps.cfg.outputs.chunk_list }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cfg
+        run: |
+          MODE="${{ inputs.mode }}"; CH="${{ inputs.chunks }}"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            MODE=$(grep -E '^mode=' .render-trigger-blender | cut -d= -f2 || echo preview)
+            CH=$(grep -E '^chunks=' .render-trigger-blender | cut -d= -f2 || echo 12)
+          fi
+          MODE=${MODE:-preview}; CH=${CH:-12}
+          LIST=$(python3 -c "import json;print(json.dumps(list(range($CH))))")
+          echo "mode=$MODE" >> $GITHUB_OUTPUT
+          echo "chunks=$CH" >> $GITHUB_OUTPUT
+          echo "chunk_list=$LIST" >> $GITHUB_OUTPUT
+          echo "Config: mode=$MODE chunks=$CH"
+
+  render-chunk:
+    needs: config
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJSON(needs.config.outputs.chunk_list) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender 4.5.2
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender-4.5.2
+          key: blender-4.5.2-linux-x64
+      - name: Install Blender + software GL
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb libgl1-mesa-dri libegl1-mesa libx11-6 libxi6 libxkbcommon0 libsm6 ffmpeg
+          if [ ! -x ~/blender-4.5.2/blender ]; then
+            curl -fsSL -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.5/blender-4.5.2-linux-x64.tar.xz
+            mkdir -p ~/blender-4.5.2
+            tar -xf /tmp/blender.tar.xz -C ~/blender-4.5.2 --strip-components=1
+          fi
+          ~/blender-4.5.2/blender --version | head -1
+      - name: Render my chunk
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          CHUNKS=${{ needs.config.outputs.chunks }}
+          PER=$(( (240 + CHUNKS - 1) / CHUNKS ))
+          START=$(( 1 + ${{ matrix.chunk }} * PER ))
+          END=$(( START + PER - 1 ))
+          if [ $END -gt 240 ]; then END=240; fi
+          EXPECT=$(( END - START + 1 ))
+          echo "Chunk ${{ matrix.chunk }}: frames $START-$END (expect $EXPECT) mode=${{ needs.config.outputs.mode }}"
+          cd blender-quality-test
+          time xvfb-run -a ~/blender-4.5.2/blender -b --python build_scene.py -- \
+            --mode ${{ needs.config.outputs.mode }} --burn-captions \
+            --output-dir "$GITHUB_WORKSPACE/frames" \
+            --start-frame $START --end-frame $END
+          cd "$GITHUB_WORKSPACE"
+          ls frames | wc -l
+          python3 - "$START" "$EXPECT" <<'PY'
+          import os, re, sys
+          start, expect = int(sys.argv[1]), int(sys.argv[2])
+          files = sorted(f for f in os.listdir('frames') if f.endswith('.png'))
+          idx = [int(re.findall(r'\d+', f)[-1]) for f in files]
+          assert idx == list(range(start, start+expect)), f"got {idx[:3]}..{idx[-3:]} n={len(idx)} want {start}..{start+expect-1}"
+          for i, f in enumerate(files):
+              os.rename(f'frames/{f}', f'frames/frame-{i:04d}.png')
+          print(f"OK {expect} frames")
+          PY
+          ffmpeg -y -framerate 30 -i frames/frame-%04d.png \
+            -c:v libx264 -crf 0 -preset veryfast -pix_fmt yuv420p \
+            segment-${{ matrix.chunk }}.mp4
+          SEG=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 segment-${{ matrix.chunk }}.mp4)
+          echo "segment frames=$SEG expect=$EXPECT"
+          test "$SEG" = "$EXPECT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bq-segment-${{ matrix.chunk }}
+          path: segment-${{ matrix.chunk }}.mp4
+          retention-days: 1
+
+  stitch:
+    needs: [config, render-chunk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: segments
+          merge-multiple: true
+      - name: Concat, final encode crf16, verify
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          cd segments
+          ls segment-*.mp4 | wc -l
+          for f in $(ls segment-*.mp4 | sort -t- -k2 -n); do echo "file '$f'" >> concat.txt; done
+          cat concat.txt
+          ffmpeg -y -f concat -safe 0 -i concat.txt -c copy lossless.mp4
+          ffmpeg -y -i lossless.mp4 -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -movflags +faststart ../blender-quality-${{ needs.config.outputs.mode }}.mp4
+          cd ..
+          FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 blender-quality-${{ needs.config.outputs.mode }}.mp4)
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of default=noprint_wrappers=1 blender-quality-${{ needs.config.outputs.mode }}.mp4
+          echo "frames=$FRAMES expect=240"
+          test "$FRAMES" = "240"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-quality-${{ needs.config.outputs.mode }}
+          path: blender-quality-${{ needs.config.outputs.mode }}.mp4
+          retention-days: 7
+      - name: Delete segment artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+            --jq '.artifacts[] | select(.name | startswith("bq-segment-")) | .id' \
+          | while read -r id; do
+              gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
+            done
