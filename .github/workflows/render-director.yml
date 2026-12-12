@@ -66,7 +66,7 @@ jobs:
           END=$(( START + PER - 1 ))
           if [ $END -gt 300 ]; then END=300; fi
           echo "chunk $CHUNK frames $START-$END"
-          FRAMES="$START $END" OUT="out/chunk-$CHUNK" scripts/render.sh preview
+          FRAMES="$START $END" OUT="out/chunk-$CHUNK" bash scripts/render.sh preview
           ls out/chunk-$CHUNK/frames | wc -l
       - uses: actions/upload-artifact@v4
         with:
