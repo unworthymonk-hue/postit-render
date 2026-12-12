@@ -1,0 +1,98 @@
+name: render-director
+
+on:
+  push:
+    paths:
+      - ".render-trigger-director"
+
+jobs:
+  config:
+    runs-on: ubuntu-24.04
+    outputs:
+      chunks: ${{ steps.parse.outputs.chunks }}
+      matrix: ${{ steps.parse.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: parse
+        run: |
+          cat .render-trigger-director
+          MODE=$(grep -E '^mode=' .render-trigger-director | cut -d= -f2)
+          CHUNKS=$(grep -E '^chunks=' .render-trigger-director | cut -d= -f2)
+          test "$MODE" = "preview"
+          echo "chunks=$CHUNKS" >> "$GITHUB_OUTPUT"
+          python3 -c "import json,sys; n=int(sys.argv[1]); print('matrix='+json.dumps(list(range(n))))" "$CHUNKS" >> "$GITHUB_OUTPUT"
+
+  chunk:
+    needs: config
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJSON(needs.config.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb ffmpeg unzip libgl1 libegl1 libxi6 libxrender1 libxkbcommon0 libxxf86vm1 libxfixes3 libsm6 libice6 libxext6 libxrandr2 libxinerama1 libxcursor1
+      - name: Blender (Berkeley mirror)
+        run: |
+          curl -fsSL -o /tmp/blender.tar.xz "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5/blender-4.5.2-linux-x64.tar.xz"
+          sudo mkdir -p /opt/blender
+          sudo tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
+          /opt/blender/blender --version
+      - name: Assets (decode Mixamo parts + fetch CC0)
+        working-directory: director-studio
+        run: |
+          cat library-parts/mixamo.zip.b64.part* | base64 -d > /tmp/mixamo-library.zip
+          echo "59474f7492022cc47a529422846aa003f16b9eb579eb8e9dff03ddba3d1af4aa  /tmp/mixamo-library.zip" | sha256sum -c -
+          unzip -o -q /tmp/mixamo-library.zip
+          mkdir -p library/hdri library/textures
+          for f in shanghai_bund_2k venice_sunset_2k studio_small_08_2k; do curl -fsSL -o "library/hdri/$f.hdr" "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/$f.hdr"; done
+          for set in asphalt_02 concrete_floor_02; do for map in diff nor_gl rough; do curl -fsSL -o "library/textures/${set}_${map}_2k.jpg" "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/$set/${set}_${map}_2k.jpg"; done; done
+      - name: Library check
+        working-directory: director-studio
+        run: python3 director/check_library.py --plan director/plans/preview_10s.json
+      - name: Render chunk
+        working-directory: director-studio
+        env:
+          BLENDER: /opt/blender/blender
+          CHUNK: ${{ matrix.chunk }}
+          CHUNKS: ${{ needs.config.outputs.chunks }}
+        run: |
+          PER=$(( (300 + CHUNKS - 1) / CHUNKS ))
+          START=$(( CHUNK * PER + 1 ))
+          END=$(( START + PER - 1 ))
+          if [ $END -gt 300 ]; then END=300; fi
+          echo "chunk $CHUNK frames $START-$END"
+          FRAMES="$START $END" OUT="out/chunk-$CHUNK" scripts/render.sh preview
+          ls out/chunk-$CHUNK/frames | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: director-chunk-${{ matrix.chunk }}
+          path: director-studio/out/chunk-${{ matrix.chunk }}/frames
+          retention-days: 7
+  stitch:
+    needs: [config, chunk]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: director-chunk-*
+          path: chunks
+          merge-multiple: true
+      - name: Stitch + assert 300 frames
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          mkdir -p frames out
+          find chunks -name 'f_*.png' -exec cp {} frames/ \;
+          FRAMES=$(ls frames/f_*.png | wc -l)
+          echo "frames=$FRAMES expect=300"
+          test "$FRAMES" = "300"
+          ffmpeg -y -loglevel error -framerate 30 -start_number 1 -i frames/f_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 16 out/director-preview.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: director-preview
+          path: out/director-preview.mp4
+          retention-days: 14
