@@ -60,7 +60,7 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q xvfb libgl1-mesa-dri libegl1-mesa libx11-6 libxi6 libxkbcommon0 libsm6 ffmpeg
           if [ ! -x ~/blender-4.5.2/blender ]; then
-            curl -fsSL -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.5/blender-4.5.2-linux-x64.tar.xz
+            curl -fsSL -o /tmp/blender.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5/blender-4.5.2-linux-x64.tar.xz
             mkdir -p ~/blender-4.5.2
             tar -xf /tmp/blender.tar.xz -C ~/blender-4.5.2 --strip-components=1
           fi
