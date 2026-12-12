@@ -1,24 +1,23 @@
-# 8-Second Quality Test Preview — Local Render Guide
+# Quality Test Preview v2 — Local Blender Render Guide
 
-## Quick Start (3 Steps)
-1. **Unzip** `quality_test_preview_blender.zip`.
-2. **Windows:** Double-click `render_preview.bat` for a fast 540x960 check (~30-60s) OR `render_final.bat` for full 1080x1920 studio quality.
-   **macOS / Linux:** Run `chmod +x render.sh && ./render.sh --preview` (or `--final`).
-3. **Inspect:** Play `quality_test_preview.mp4` (auto-muxed if FFmpeg is installed; otherwise import `render_preview/frame_0001.png` into CapCut) OR open `quality_test_preview.blend` directly in Blender to inspect the 4 sets (`X = 0m, 120m, 240m, 360m`).
+## Step 1: Check Real Blender Reference Stills First (~10 Seconds!)
+Double-click `render_ref_sheets.bat` (or run `./render.sh --ref-sheets`).
+This renders **6 actual Blender PNG stills** into `reference_sheets/`:
+- `01_ref_hero_turnaround.png` (3-angle Blender studio sheet of the sculpted Hero)
+- `02_ref_monster_turnaround.png` (3-angle Blender studio sheet of the sculpted Monster)
+- `03_ref_shot1_nightroom.png` (Frame 39)
+- `04_ref_shot2_globe.png` (Frame 98)
+- `05_ref_shot3_xray.png` (Frame 152)
+- `06_ref_shot4_breach.png` (Frame 212)
 
-> **Tip:** To generate only the `.blend` file without rendering frames:
-> `python render_local.py --build-only`
+## Step 2: Render the 8-Second Animation
+- **Fast Draft (540x960, 24 spp):** Double-click `render_preview.bat` (or `./render.sh --preview`).
+- **Full Studio Final (1080x1920, 64 spp):** Double-click `render_final.bat` (or `./render.sh --final`).
 
-## Shot Breakdown (240 Frames @ 30 fps)
-- **Shot 1 (F1–F60, 0.0–2.0s):** Dark night bedroom, stylized Hero (spiky hair, dark zip hoodie with electric-blue double stripes) reacting to a glowing smartphone lighting up his face (`45mm` handheld push-in).
-- **Shot 2 (F61–F120, 2.0–4.0s):** 3D stylized globe in starry space, cyan Fresnel atmosphere, animated coral-red geodesic laser arc, pulsing radar target rings, `35 KM/H` 3D readout & `TARGET LOCKED` HUD pill (`50mm` orbital sweep).
-- **Shot 3 (F121–F180, 4.0–6.0s):** Pitch-black studio, translucent glowing Amber Fresnel X-Ray tube housing revealing an opaque steel notched spinning disc slowing into bullet-time + `1,000 SPINS/SEC` cyan HUD pill (`50mm` studio orbit).
-- **Shot 4 (F181–F240, 6.0–8.0s):** Red-alarm concrete containment corridor, strobing crimson beacons, containment wall exploding into 24 tumbling concrete chunks at Frame 200, expanding dust, gaunt glowing-eyed Monster lunging through the breach with jaw snapping open + heavy `28mm` impact shake.
-
-## Optional CapCut SFX Test Cues
-- `0.0s`: Soft room tone + subtle synth bass pulse
-- `1.2s`: Smartphone vibration buzz + notification chime
-- `2.0s`: Digital radar sweep whoosh + sonar ping (`3.0s`)
-- `4.0s`: High-speed turbine whirr ramping down into deep slow-mo pitch drop (`4.8s`)
-- `6.0s`: Facility klaxon alarm pulse
-- `6.65s` (Frame 200): Heavy concrete explosion + debris rattle + distorted screech
+## What Was Fixed From v1
+1. **HUD Pills:** Rebuilt with exact 2D stadium math + hollow neon outline curves — zero horizontal bevel spikes, true dark obsidian glass fill.
+2. **Shot 1 (Night Room & Hero):** Continuous SUBSURF lofted hoodie + sleeves, 2-bone analytical IK hands gripping real UI smartphone, 26 tapered curved 3D Bezier hair locks (zero cones!), soft controlled 2.2W->4.6W phone glow (zero blown-out white chin!), dressed bedroom + shallow depth of field.
+3. **Shot 2 (3D Globe):** Bundled real 2048x1024 stylized Earth albedo/roughness/bump maps (Americas, Greenland, Europe, Africa!) on a seam-free UV sphere, 3 pulsing coral-red radar rings, compact non-shadow-casting `35 KM/H`, full globe cleanly framed inside 9:16.
+4. **Shot 3 (Amber X-Ray):** Crystal-clear low-opacity center Fresnel glass shell (`0.025`), detailed spoked 16-tooth machined steel rotor + stepped shaft bearings + muzzle optic, entire device framed diagonally inside 9:16.
+5. **Shot 4 (Corridor Breach):** Fixed Monster forward-lunging sprint pose (no more overhead Y-pose!), sculpted SUBSURF emaciated anatomy, 32 sharp jagged concrete shards + 8 bent rusty rebar rods, 9 soft radial-noise billowing smoke cards (zero solid grey bubbles!), wet puddle reflections + overhead industrial conduit pipes.
+6. **Captions:** Auto-loaded bold system font + emission strictly below glare threshold (`0.95 < 1.30`) for razor-sharp zero-halo lettering.
