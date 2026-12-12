@@ -70,10 +70,10 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           CHUNKS=${{ needs.config.outputs.chunks }}
-          PER=$(( (240 + CHUNKS - 1) / CHUNKS ))
+          PER=$(( (300 + CHUNKS - 1) / CHUNKS ))
           START=$(( 1 + ${{ matrix.chunk }} * PER ))
           END=$(( START + PER - 1 ))
-          if [ $END -gt 240 ]; then END=240; fi
+          if [ $END -gt 300 ]; then END=300; fi
           EXPECT=$(( END - START + 1 ))
           echo "Chunk ${{ matrix.chunk }}: frames $START-$END (expect $EXPECT) mode=${{ needs.config.outputs.mode }}"
           cd blender-quality-test
@@ -128,8 +128,8 @@ jobs:
           cd ..
           FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 blender-quality-${{ needs.config.outputs.mode }}.mp4)
           ffprobe -v error -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of default=noprint_wrappers=1 blender-quality-${{ needs.config.outputs.mode }}.mp4
-          echo "frames=$FRAMES expect=240"
-          test "$FRAMES" = "240"
+          echo "frames=$FRAMES expect=300"
+          test "$FRAMES" = "300"
       - uses: actions/upload-artifact@v4
         with:
           name: blender-quality-${{ needs.config.outputs.mode }}
