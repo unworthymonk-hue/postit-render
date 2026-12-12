@@ -1,12 +1,4 @@
-"""
-hud_and_captions.py — Zero-Spike Parametric Stadium HUD Pills, Crisp Bold Captions & SRT Exporter.
-
-Fixes over v1:
-- Eliminates horizontal bevel spikes completely by generating exact 2D semicircle-arc stadium polygons
-- Uses a hollow closed neon perimeter CURVE + deep opaque obsidian inner glass (no pink/mint color washout!)
-- Auto-loads bold system font + sets white text emission to 0.92 (below bloom threshold -> zero blurry text halos!)
-- Disables shadow casting on all HUD & caption elements
-"""
+"""hud_and_captions.py — Zero-Spike Parametric Stadium HUD Pills, Tack-Sharp Captions & SRT Export."""
 import math
 import bpy
 import bmesh
@@ -34,58 +26,20 @@ def _frame_dims_at_dist(cam_obj, dist=1.0):
 
 
 def _stadium_2d_points(width, height, arc_segs=20):
-    """Returns clean CCW perimeter points of a true rounded pill (stadium) centered at (0,0)."""
     r = height * 0.5
-    straight = max(0.001, width - height)
-    hx = straight * 0.5
+    hx = max(0.001, width - height) * 0.5
     pts = []
-    # Right semicircle (-pi/2 -> +pi/2)
     for i in range(arc_segs + 1):
         a = -math.pi * 0.5 + (math.pi * i) / arc_segs
         pts.append((hx + math.cos(a) * r, math.sin(a) * r))
-    # Left semicircle (+pi/2 -> +3*pi/2)
     for i in range(arc_segs + 1):
         a = math.pi * 0.5 + (math.pi * i) / arc_segs
         pts.append((-hx + math.cos(a) * r, math.sin(a) * r))
     return pts
 
 
-def _make_stadium_disc(name, width, height, material, parent, col, z=0.0):
-    pts = _stadium_2d_points(width, height, arc_segs=20)
-    bm = bmesh.new()
-    verts = [bm.verts.new((x, y, z)) for x, y in pts]
-    bm.faces.new(verts)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    obj = create_mesh_obj(name, bm, material=material, smooth=False, parent=parent, collection=col)
-    disable_shadow(obj)
-    return obj
-
-
-def _make_stadium_neon_outline(name, width, height, tube_radius, material, parent, col, z=0.0015):
-    pts = _stadium_2d_points(width, height, arc_segs=20)
-    cdata = bpy.data.curves.new(name=name, type="CURVE")
-    cdata.dimensions = "3D"
-    cdata.bevel_depth = tube_radius
-    cdata.bevel_resolution = 4
-    spline = cdata.splines.new("POLY")
-    spline.points.add(len(pts) - 1)
-    for i, (x, y) in enumerate(pts):
-        spline.points[i].co = (x, y, z, 1.0)
-    spline.use_cyclic_u = True
-
-    obj = bpy.data.objects.new(name, cdata)
-    obj.data.materials.append(material)
-    obj.parent = parent
-    disable_shadow(obj)
-    return link_obj(obj, col)
-
-
 def create_hud_pill(cam_obj, text, accent_color=(0.24, 0.95, 0.80),
                     start_frame=1, end_frame=60, pop_delay=4, collection=None):
-    """
-    Sleek top-center dark obsidian pill badge with razor-sharp thin glowing neon border.
-    Zero bevel artifacts, zero shadow casting, zero color washout.
-    """
     col = collection or ensure_collection("HUD_Overlays")
     dist = 1.0
     vis_w, vis_h = _frame_dims_at_dist(cam_obj, dist)
@@ -97,15 +51,31 @@ def create_hud_pill(cam_obj, text, accent_color=(0.24, 0.95, 0.80),
 
     root = create_empty(f"HUD_{text[:12]}", location=(0.0, y_pos, -dist), parent=cam_obj, collection=col)
 
-    # Pure deep obsidian dark pill fill (below bloom threshold -> stays rich dark!)
     mat_bg = make_emission_mat("Mat_HUD_Obsidian", (0.014, 0.020, 0.032), strength=0.80)
-    # Crisp glowing neon outline tube (above bloom threshold -> tight subtle neon glow!)
     mat_border = make_emission_mat(f"Mat_HUD_Border_{text[:10]}", accent_color, strength=3.4)
-    # Crisp non-blooming white text
     mat_text = make_emission_mat("Mat_HUD_WhiteTxt", (1.0, 1.0, 1.0), strength=0.96)
 
-    fill_obj = _make_stadium_disc(f"HUD_Fill_{text[:10]}", pill_w, pill_h, mat_bg, root, col, z=0.0)
-    ring_obj = _make_stadium_neon_outline(f"HUD_Ring_{text[:10]}", pill_w, pill_h, tube_r, mat_border, root, col, z=0.001)
+    pts = _stadium_2d_points(pill_w, pill_h, arc_segs=20)
+    bm = bmesh.new()
+    bm.faces.new([bm.verts.new((x, y, 0.0)) for x, y in pts])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    fill_obj = create_mesh_obj(f"HUD_Fill_{text[:10]}", bm, material=mat_bg, smooth=False, parent=root, collection=col)
+    disable_shadow(fill_obj)
+
+    cdata = bpy.data.curves.new(name=f"HUD_Ring_{text[:10]}", type="CURVE")
+    cdata.dimensions = "3D"
+    cdata.bevel_depth = tube_r
+    cdata.bevel_resolution = 4
+    sp = cdata.splines.new("POLY")
+    sp.points.add(len(pts) - 1)
+    for i, (x, y) in enumerate(pts):
+        sp.points[i].co = (x, y, 0.001, 1.0)
+    sp.use_cyclic_u = True
+    ring_obj = bpy.data.objects.new(f"HUD_Ring_{text[:10]}", cdata)
+    ring_obj.data.materials.append(mat_border)
+    ring_obj.parent = root
+    disable_shadow(ring_obj)
+    link_obj(ring_obj, col)
 
     bold_font = load_bold_font()
     t_data = bpy.data.curves.new(name=f"HUD_Txt_{text[:10]}", type="FONT")
@@ -123,7 +93,6 @@ def create_hud_pill(cam_obj, text, accent_color=(0.24, 0.95, 0.80),
     disable_shadow(t_obj)
     link_obj(t_obj, col)
 
-    # Crisp 5-frame pop-in overshoot
     f_pop = start_frame + pop_delay
     root.scale = (0.01, 0.01, 1.0)
     root.keyframe_insert("scale", frame=max(1, f_pop - 1))
@@ -135,7 +104,6 @@ def create_hud_pill(cam_obj, text, accent_color=(0.24, 0.95, 0.80),
 
     for obj in (root, fill_obj, ring_obj, t_obj):
         set_visibility_window(obj, f_pop, end_frame)
-
     return root
 
 
@@ -162,9 +130,6 @@ def export_srt(filepath, caption_entries, fps=30):
 
 
 def build_burned_captions(shot_map, caption_entries):
-    """
-    Razor-sharp bold ALL-CAPS lower-third captions (emission=0.95 < bloom threshold 1.30 -> ZERO fuzzy halo!).
-    """
     col = ensure_collection("Burned_Captions")
     mat_white = make_emission_mat("Mat_Cap_SharpWhite", (1.0, 1.0, 1.0), strength=0.95)
     mat_black = make_emission_mat("Mat_Cap_SharpOutline", (0.0, 0.0, 0.0), strength=0.0)

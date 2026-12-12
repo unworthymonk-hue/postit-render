@@ -1,10 +1,9 @@
-"""compat_bpy.py — Blender 4.2-5.3+ compatibility, organic lofting, 2-bone IK, UV globe & studio rigs."""
+"""compat_bpy.py — Blender 4.2-5.3+ compatibility, multi-material lofting, armature helpers & studio cameras."""
 import math
-import random
 from pathlib import Path
 import bpy
 import bmesh
-from mathutils import Vector, Matrix
+from mathutils import Vector
 
 
 def get_blender_version():
@@ -12,7 +11,6 @@ def get_blender_version():
 
 
 def set_smooth_shading(mesh_obj, smooth=True):
-    """Safely sets polygon shading across Blender 4.1-5.3+ without removed use_auto_smooth."""
     mesh = getattr(mesh_obj, "data", None)
     if mesh is None or not hasattr(mesh, "polygons") or len(mesh.polygons) == 0:
         return
@@ -21,12 +19,11 @@ def set_smooth_shading(mesh_obj, smooth=True):
 
 
 def disable_shadow(obj):
-    """Prevents HUD, captions, smoke cards & floating readouts from casting shadows."""
     if hasattr(obj, "visible_shadow"):
         obj.visible_shadow = False
 
 
-def add_subsurf(obj, levels=2, render_levels=2):
+def add_subsurf(obj, levels=1, render_levels=2):
     mod = obj.modifiers.new(name="Subsurf", type="SUBSURF")
     mod.levels = int(levels)
     mod.render_levels = int(render_levels)
@@ -34,19 +31,14 @@ def add_subsurf(obj, levels=2, render_levels=2):
 
 
 def load_bold_font():
-    """Finds a crisp heavy sans-serif font on Windows/macOS/Linux for authentic Shorts typography."""
     candidates = [
-        # Windows
         r"C:\Windows\Fonts\ariblk.ttf",
         r"C:\Windows\Fonts\impact.ttf",
         r"C:\Windows\Fonts\arialbd.ttf",
         r"C:\Windows\Fonts\segoeuib.ttf",
-        r"C:\Windows\Fonts\calibrib.ttf",
-        # macOS
         "/System/Library/Fonts/Supplemental/Arial Black.ttf",
         "/System/Library/Fonts/Supplemental/Impact.ttf",
         "/Library/Fonts/Arial Bold.ttf",
-        # Linux
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
     ]
@@ -60,7 +52,6 @@ def load_bold_font():
 
 
 def configure_eevee(scene, samples=32, width=1080, height=1920, fps=30, use_motion_blur=True):
-    """Configures EEVEE cleanly across Blender 4.2-4.5 (BLENDER_EEVEE_NEXT) and 5.0-5.3+ (BLENDER_EEVEE)."""
     available_engines = {
         item.identifier
         for item in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items
@@ -85,15 +76,11 @@ def configure_eevee(scene, samples=32, width=1080, height=1920, fps=30, use_moti
             scene.eevee.use_raytracing = True
         if hasattr(scene.eevee, "use_shadows"):
             scene.eevee.use_shadows = True
-        if hasattr(scene.eevee, "shadow_ray_count"):
-            scene.eevee.shadow_ray_count = 2
-        if hasattr(scene.eevee, "shadow_step_count"):
-            scene.eevee.shadow_step_count = 8
 
     if hasattr(scene.render, "use_motion_blur"):
         scene.render.use_motion_blur = bool(use_motion_blur)
         if hasattr(scene.render, "motion_blur_shutter"):
-            scene.render.motion_blur_shutter = 0.30
+            scene.render.motion_blur_shutter = 0.28
 
     try:
         scene.view_settings.view_transform = "AgX"
@@ -130,8 +117,7 @@ def configure_output_png(scene, output_prefix):
     img.compression = 15
 
 
-def setup_compositor_bloom(scene, threshold=1.30, size=6, mix=-0.35):
-    """Tight cinematic Fog Glow bloom (threshold > 1.25 so crisp white captions NEVER blur!)."""
+def setup_compositor_bloom(scene, threshold=1.35, size=6, mix=-0.35):
     try:
         if hasattr(scene, "use_nodes"):
             scene.use_nodes = True
@@ -277,7 +263,7 @@ def create_empty(name, location=(0, 0, 0), parent=None, collection=None):
 
 
 def create_mesh_obj(name, bm, location=(0, 0, 0), rotation=(0, 0, 0), scale=(1, 1, 1),
-                    material=None, smooth=True, parent=None, collection=None, subsurf=0):
+                    material=None, materials=None, smooth=True, parent=None, collection=None, subsurf=0):
     mesh = bpy.data.meshes.new(name)
     bm.normal_update()
     bm.to_mesh(mesh)
@@ -286,7 +272,10 @@ def create_mesh_obj(name, bm, location=(0, 0, 0), rotation=(0, 0, 0), scale=(1, 
     obj.location = Vector(location)
     obj.rotation_euler = rotation
     obj.scale = scale
-    if material is not None:
+    if materials:
+        for m in materials:
+            obj.data.materials.append(m)
+    elif material is not None:
         obj.data.materials.append(material)
     if smooth:
         set_smooth_shading(obj, True)
@@ -297,43 +286,45 @@ def create_mesh_obj(name, bm, location=(0, 0, 0), rotation=(0, 0, 0), scale=(1, 
     return link_obj(obj, collection)
 
 
-def make_lofted_mesh(name, rings, cap_start=True, cap_end=True, **kwargs):
+def make_lofted_mesh(name, rings, cap_start=True, cap_end=True, face_mat_fn=None, **kwargs):
     """
-    Creates a single continuous seamless quad-topology organic mesh from cross-section rings.
-    Each ring is a list of N (x, y, z) tuples with identical length N >= 3.
+    Creates a seamless continuous quad-topology organic mesh from cross-section rings.
+    Optional face_mat_fn(ring_idx, seg_idx, n_rings, n_segs) assigns flush fabric stripes/zippers directly on faces!
     """
     bm = bmesh.new()
-    n = len(rings[0])
+    n_rings = len(rings)
+    n_segs = len(rings[0])
     vert_rings = []
     for ring in rings:
         vert_rings.append([bm.verts.new(Vector(p)) for p in ring])
 
-    for r_i in range(len(vert_rings) - 1):
+    for r_i in range(n_rings - 1):
         r0 = vert_rings[r_i]
         r1 = vert_rings[r_i + 1]
-        for i in range(n):
-            j = (i + 1) % n
-            bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
+        for s_i in range(n_segs):
+            s_j = (s_i + 1) % n_segs
+            f = bm.faces.new((r0[s_i], r0[s_j], r1[s_j], r1[s_i]))
+            if face_mat_fn is not None:
+                f.material_index = int(face_mat_fn(r_i, s_i, n_rings - 1, n_segs))
 
     if cap_start:
-        c0 = sum((v.co for v in vert_rings[0]), Vector()) / n
+        c0 = sum((v.co for v in vert_rings[0]), Vector()) / n_segs
         cv0 = bm.verts.new(c0)
-        for i in range(n):
-            j = (i + 1) % n
-            bm.faces.new((vert_rings[0][j], vert_rings[0][i], cv0))
+        for s_i in range(n_segs):
+            s_j = (s_i + 1) % n_segs
+            bm.faces.new((vert_rings[0][s_j], vert_rings[0][s_i], cv0))
     if cap_end:
-        c1 = sum((v.co for v in vert_rings[-1]), Vector()) / n
+        c1 = sum((v.co for v in vert_rings[-1]), Vector()) / n_segs
         cv1 = bm.verts.new(c1)
-        for i in range(n):
-            j = (i + 1) % n
-            bm.faces.new((vert_rings[-1][i], vert_rings[-1][j], cv1))
+        for s_i in range(n_segs):
+            s_j = (s_i + 1) % n_segs
+            bm.faces.new((vert_rings[-1][s_i], vert_rings[-1][s_j], cv1))
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return create_mesh_obj(name, bm, **kwargs)
 
 
-def make_tube_along_points(name, points, radii, segments=14, cap_ends=True, **kwargs):
-    """Creates a smooth organic tapered lofted limb/pipe along an arbitrary 3D polyline."""
+def make_tube_along_points(name, points, radii, segments=16, cap_ends=True, face_mat_fn=None, **kwargs):
     rings = []
     up_ref = Vector((0, 1, 0))
     for idx, pt in enumerate(points):
@@ -358,33 +349,86 @@ def make_tube_along_points(name, points, radii, segments=14, cap_ends=True, **kw
             offset = side_a * (math.cos(ang) * rx) + side_b * (math.sin(ang) * ry)
             ring.append(p + offset)
         rings.append(ring)
-    return make_lofted_mesh(name, rings, cap_start=cap_ends, cap_end=cap_ends, **kwargs)
+    return make_lofted_mesh(name, rings, cap_start=cap_ends, cap_end=cap_ends, face_mat_fn=face_mat_fn, **kwargs)
 
 
-def solve_two_bone_ik(p_start, p_target, len1, len2, pole_hint):
-    """Exact 3D Law-of-Cosines 2-bone IK returning (elbow_pos, wrist_pos)."""
-    a = Vector(p_start)
-    t = Vector(p_target)
-    diff = t - a
-    dist = diff.length
-    max_reach = (len1 + len2) * 0.992
-    min_reach = abs(len1 - len2) + 0.01
-    clamped = max(min_reach, min(max_reach, dist))
-    dir_vec = diff.normalized() if dist > 1e-6 else Vector((0, -1, 0))
-    wrist = a + dir_vec * clamped
+def create_world_aligned_armature(name, bone_specs, location=(0, 0, 0), rotation_z=0.0, collection=None):
+    """
+    Creates a real Blender Armature with world-aligned Identity-Rest PoseBones (tail = head + (0, 0.12, 0), roll = 0).
+    Guarantees PoseBone.rotation_euler (XYZ) matches exact world X/Y/Z axes with zero roll surprises!
+    bone_specs: list of (bone_name, parent_name_or_None, (x, y, z))
+    """
+    arm_data = bpy.data.armatures.new(f"{name}_ArmData")
+    arm_obj = bpy.data.objects.new(name, arm_data)
+    arm_obj.location = Vector(location)
+    arm_obj.rotation_euler = (0.0, 0.0, rotation_z)
+    link_obj(arm_obj, collection)
 
-    cos_angle = (len1 * len1 + clamped * clamped - len2 * len2) / (2.0 * len1 * clamped)
-    cos_angle = max(-1.0, min(1.0, cos_angle))
-    sin_angle = math.sqrt(max(0.0, 1.0 - cos_angle * cos_angle))
+    vl = bpy.context.view_layer
+    for o in vl.objects:
+        o.select_set(False)
+    vl.objects.active = arm_obj
+    arm_obj.select_set(True)
 
-    pole_vec = Vector(pole_hint) - a
-    pole_perp = pole_vec - dir_vec * pole_vec.dot(dir_vec)
-    if pole_perp.length < 1e-6:
-        pole_perp = Vector((0, 0, -1)).cross(dir_vec)
-    pole_perp.normalize()
+    bpy.ops.object.mode_set(mode="EDIT")
+    ebones = arm_data.edit_bones
+    created = {}
+    for bname, pname, head_pos in bone_specs:
+        eb = ebones.new(bname)
+        eb.head = Vector(head_pos)
+        eb.tail = eb.head + Vector((0.0, 0.12, 0.0))
+        eb.roll = 0.0
+        eb.use_connect = False
+        if pname is not None and pname in created:
+            eb.parent = created[pname]
+        created[bname] = eb
+    bpy.ops.object.mode_set(mode="OBJECT")
 
-    elbow = a + dir_vec * (len1 * cos_angle) + pole_perp * (len1 * sin_angle)
-    return elbow, wrist
+    for pb in arm_obj.pose.bones:
+        pb.rotation_mode = "XYZ"
+
+    return arm_obj
+
+
+def bind_mesh_to_armature(mesh_obj, arm_obj, weight_fn):
+    """
+    Skins mesh_obj directly to arm_obj using exact mathematical vertex weights (100% deterministic, zero ops crashes).
+    weight_fn(co: Vector) -> dict[bone_name, weight]
+    """
+    mesh_obj.parent = arm_obj
+    vgroups = {}
+    for v in mesh_obj.data.vertices:
+        wdict = weight_fn(v.co)
+        total = sum(wdict.values())
+        if total <= 1e-8:
+            continue
+        for bname, w in wdict.items():
+            nw = w / total
+            if nw < 1e-4:
+                continue
+            if bname not in vgroups:
+                vgroups[bname] = mesh_obj.vertex_groups.new(name=bname)
+            vgroups[bname].add([v.index], nw, "REPLACE")
+
+    # Place Armature modifier BEFORE Subsurf so creases deform silky smooth!
+    mod = mesh_obj.modifiers.new(name="Armature", type="ARMATURE")
+    mod.object = arm_obj
+    if len(mesh_obj.modifiers) > 1:
+        try:
+            mesh_obj.modifiers.move(len(mesh_obj.modifiers) - 1, 0)
+        except Exception:
+            pass
+    return mesh_obj
+
+
+def smooth_blend_1d(val, split, half_width):
+    """Smooth cosine transition from 0.0 (below split-hw) to 1.0 (above split+hw)."""
+    if val <= split - half_width:
+        return 0.0
+    if val >= split + half_width:
+        return 1.0
+    t = (val - (split - half_width)) / (2.0 * half_width)
+    return 0.5 - 0.5 * math.cos(math.pi * t)
 
 
 def make_box(name, size=(1, 1, 1), bevel=0.0, segments=2, **kwargs):
@@ -392,14 +436,11 @@ def make_box(name, size=(1, 1, 1), bevel=0.0, segments=2, **kwargs):
     bmesh.ops.create_cube(bm, size=1.0)
     bmesh.ops.scale(bm, vec=Vector(size), verts=bm.verts)
     if bevel > 0.0:
-        bmesh.ops.bevel(
-            bm, geom=list(bm.edges), offset=bevel, segments=segments,
-            affect="EDGES", clamp_overlap=True,
-        )
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=segments, affect="EDGES", clamp_overlap=True)
     return create_mesh_obj(name, bm, **kwargs)
 
 
-def make_sphere(name, radius=0.5, u_segs=28, v_segs=18, scale_vec=(1, 1, 1), invert_normals=False, **kwargs):
+def make_sphere(name, radius=0.5, u_segs=24, v_segs=16, scale_vec=(1, 1, 1), invert_normals=False, **kwargs):
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=u_segs, v_segments=v_segs, radius=radius)
     if scale_vec != (1, 1, 1):
@@ -409,50 +450,7 @@ def make_sphere(name, radius=0.5, u_segs=28, v_segs=18, scale_vec=(1, 1, 1), inv
     return create_mesh_obj(name, bm, **kwargs)
 
 
-def make_uv_earth_sphere(name, radius=2.0, lon_segs=96, lat_segs=48, **kwargs):
-    """
-    Seam-free equirectangular UV Earth sphere:
-    - lon=0 deg (Europe/Africa) faces -Y (straight at camera)
-    - lon=-90 deg (Americas) faces -X (left)
-    - lon=+90 deg (Asia/India) faces +X (right)
-    - Exact match to latlon_to_vec() and standard equirectangular Earth PNGs!
-    """
-    bm = bmesh.new()
-    uv_layer = bm.loops.layers.uv.new("UVMap")
-
-    grid = []
-    for j in range(lat_segs + 1):
-        v = j / lat_segs
-        lat = -math.pi * 0.5 + v * math.pi  # -90 deg (south) to +90 deg (north)
-        row = []
-        for i in range(lon_segs + 1):
-            u = i / lon_segs
-            lon = -math.pi + u * 2.0 * math.pi  # -180 deg to +180 deg
-            x = radius * math.cos(lat) * math.sin(lon)
-            y = -radius * math.cos(lat) * math.cos(lon)
-            z = radius * math.sin(lat)
-            row.append((bm.verts.new((x, y, z)), u, v))
-        grid.append(row)
-
-    for j in range(lat_segs):
-        for i in range(lon_segs):
-            v00, u00, w00 = grid[j][i]
-            v10, u10, w10 = grid[j][i + 1]
-            v11, u11, w11 = grid[j + 1][i + 1]
-            v01, u01, w01 = grid[j + 1][i]
-            try:
-                face = bm.faces.new((v00, v10, v11, v01))
-                uvs = [(u00, w00), (u10, w10), (u11, w11), (u01, w01)]
-                for loop, uv in zip(face.loops, uvs):
-                    loop[uv_layer].uv = uv
-            except ValueError:
-                pass
-
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return create_mesh_obj(name, bm, **kwargs)
-
-
-def make_cylinder(name, radius1=0.2, radius2=0.2, depth=1.0, segments=28, cap_ends=True, bevel=0.0, **kwargs):
+def make_cylinder(name, radius1=0.2, radius2=0.2, depth=1.0, segments=24, cap_ends=True, bevel=0.0, **kwargs):
     bm = bmesh.new()
     bmesh.ops.create_cone(
         bm, cap_ends=cap_ends, cap_tris=False, segments=segments,
@@ -465,49 +463,7 @@ def make_cylinder(name, radius1=0.2, radius2=0.2, depth=1.0, segments=28, cap_en
     return create_mesh_obj(name, bm, **kwargs)
 
 
-def make_ring_disc(name, inner_r=0.4, outer_r=0.5, thickness=0.015, segments=48, **kwargs):
-    bm = bmesh.new()
-    top_in, top_out, bot_in, bot_out = [], [], [], []
-    hz = thickness * 0.5
-    for i in range(segments):
-        a = (2.0 * math.pi * i) / segments
-        ca, sa = math.cos(a), math.sin(a)
-        top_in.append(bm.verts.new((inner_r * ca, inner_r * sa, hz)))
-        top_out.append(bm.verts.new((outer_r * ca, outer_r * sa, hz)))
-        bot_in.append(bm.verts.new((inner_r * ca, inner_r * sa, -hz)))
-        bot_out.append(bm.verts.new((outer_r * ca, outer_r * sa, -hz)))
-    for i in range(segments):
-        j = (i + 1) % segments
-        bm.faces.new((top_in[i], top_out[i], top_out[j], top_in[j]))
-        bm.faces.new((bot_out[i], bot_in[i], bot_in[j], bot_out[j]))
-        bm.faces.new((top_out[i], bot_out[i], bot_out[j], top_out[j]))
-        bm.faces.new((bot_in[i], top_in[i], top_in[j], bot_in[j]))
-    return create_mesh_obj(name, bm, **kwargs)
-
-
-def make_jagged_rock(name, size_vec=(0.25, 0.16, 0.22), seed=1, **kwargs):
-    """Creates genuinely asymmetric fractured concrete shard with sharp flat cleavage planes."""
-    rng = random.Random(seed)
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.5)
-    # Apply asymmetric fracture slicing + angular displacement
-    sx, sy, sz = size_vec
-    cut_normals = [Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))).normalized() for _ in range(3)]
-    for v in bm.verts:
-        p = Vector((v.co.x * sx, v.co.y * sy, v.co.z * sz))
-        # Sharp fracture facets
-        for n in cut_normals:
-            proj = p.dot(n)
-            if proj > 0.18 * max(sx, sy, sz):
-                p -= n * (proj - 0.18 * max(sx, sy, sz)) * 0.65
-        jitter = rng.uniform(0.74, 1.24)
-        v.co = p * jitter
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return create_mesh_obj(name, bm, smooth=False, **kwargs)
-
-
 def make_quad_uv(name, width=1.0, height=1.0, **kwargs):
-    """Clean 1-face quad in XY plane with exact [0..1] UVs (for smoke cards, phone display, decals)."""
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
     hw, hh = width * 0.5, height * 0.5
@@ -522,8 +478,8 @@ def make_quad_uv(name, width=1.0, height=1.0, **kwargs):
 
 
 def create_shot_camera(name, lens, pos_keys, target_keys, start_frame, end_frame,
-                       shake_strength=0.0, shake_scale=6.0, impact_shake=None,
-                       dof_focus_dist=None, dof_fstop=2.8, collection=None):
+                       shake_strength=0.0, shake_scale=6.0, impact_shake=None, collection=None):
+    """Crisp Shorts camera rig (DOF intentionally disabled so lower-third captions stay razor sharp!)."""
     rig = create_empty(f"Rig_{name}", location=pos_keys[0][1], collection=collection)
     target = create_empty(f"Target_{name}", location=target_keys[0][1], collection=collection)
 
@@ -547,11 +503,7 @@ def create_shot_camera(name, lens, pos_keys, target_keys, start_frame, end_frame
     cam_data.sensor_fit = "VERTICAL"
     cam_data.sensor_height = 36.0
     cam_data.clip_start = 0.05
-    cam_data.clip_end = 200.0
-    if dof_focus_dist is not None:
-        cam_data.dof.use_dof = True
-        cam_data.dof.focus_distance = float(dof_focus_dist)
-        cam_data.dof.aperture_fstop = float(dof_fstop)
+    cam_data.clip_end = 250.0
 
     cam_obj = bpy.data.objects.new(name, cam_data)
     cam_obj.parent = rig
