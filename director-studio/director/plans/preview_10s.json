@@ -1,0 +1,70 @@
+{
+  "name": "preview_10s",
+  "frames_total": 300,
+  "notes": "10-second, 5-shot quality benchmark at 30 fps. Edit HUD and caption text freely.",
+  "shots": [
+    {
+      "id": "S1_phone_alert",
+      "frames": [1, 75],
+      "sky": "interior",
+      "floor": "concrete",
+      "lights": "cool_cyan",
+      "hero": [
+        {"clip": "texting", "frames": [1, 40]},
+        {"clip": "terrified", "frames": [41, 75]}
+      ],
+      "camera": {"lens": 35, "offset": [0.25, 3.9, 1.25], "move": "handheld"},
+      "hud": "1 NEW MESSAGE",
+      "caption": "Nobody texts at 3 AM."
+    },
+    {
+      "id": "S2_vault_sprint",
+      "frames": [76, 150],
+      "sky": "interior",
+      "floor": "concrete",
+      "lights": "red_strobe",
+      "hero": [{"clip": "fast_run", "frames": [76, 150]}],
+      "camera": {"lens": 35, "offset": [4.0, 0.0, 1.0], "move": "static"},
+      "scroll": {"speed": 3.4},
+      "hud": "VAULT 00:14",
+      "caption": "Don't stop running."
+    },
+    {
+      "id": "S3_night_chase",
+      "frames": [151, 225],
+      "sky": "night",
+      "floor": "asphalt",
+      "lights": "neon",
+      "hero": [{"clip": "fast_run", "frames": [151, 225]}],
+      "monster": [{"clip": "zombie_run", "frames": [151, 225]}],
+      "monster_offset": [0.0, -1.6, 0.0],
+      "camera": {"lens": 35, "offset": [1.2, 4.2, 1.2], "move": "handheld"},
+      "scroll": {"speed": 3.8},
+      "hud": "SIGNAL LOST",
+      "caption": "Don't look back."
+    },
+    {
+      "id": "S4_sit_idle",
+      "frames": [226, 262],
+      "sky": "sunset",
+      "floor": "concrete",
+      "lights": "warm_sunset",
+      "hero": [{"clip": "sitting_idle", "frames": [226, 262]}],
+      "props": ["chair"],
+      "camera": {"lens": 50, "offset": [0.3, 4.5, 1.0], "move": "dolly_in"},
+      "hud": "TIMER 00:30",
+      "caption": "Stay seated."
+    },
+    {
+      "id": "S5_monster_reveal",
+      "frames": [263, 300],
+      "sky": "night",
+      "floor": "asphalt",
+      "lights": "monster_rim",
+      "monster": [{"clip": "zombie_run", "frames": [263, 300]}],
+      "camera": {"lens": 52, "fill": 0.76, "move": "whip"},
+      "hud": "THREAT MAX",
+      "caption": "Run."
+    }
+  ]
+}
