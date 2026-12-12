@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-set -euo pipefail
+# Usage: ./render.sh --preview | --final   (extra flags such as --burn-captions are passed through)
 cd "$(dirname "$0")"
-MODE="${1:---preview}"
-if [ "$MODE" = "--ref-sheets" ]; then
-    python3 render_local.py --ref-sheets
-else
-    python3 render_local.py "$MODE" --burn-captions
-fi
+python3 render_local.py "${@:---preview}"
