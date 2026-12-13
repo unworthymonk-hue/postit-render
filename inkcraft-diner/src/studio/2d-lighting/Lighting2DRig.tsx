@@ -11,117 +11,162 @@ export type Lighting2DMood =
   | 'crimson_tension'
   | 'stormy_alley';
 
-export interface PracticalCone2D {
+/**
+ * 3-Pass Optical Bloom Halo (World-Space SVG component — render INSIDE ParallaxPlane2D!)
+ */
+export const BloomHalo2D: React.FC<{
+  cx: number;
+  cy: number;
+  radius?: number;
+  color?: string;
+  intensity?: number;
+  flicker?: boolean;
+}> = ({ cx, cy, radius = 90, color = '#FFB85C', intensity = 0.85, flicker = false }) => {
+  const uid = useId().replace(/:/g, '');
+  const frame = useCurrentFrame();
+  const f = flicker ? 0.88 + Math.sin(frame * 1.8) * 0.1 : 1;
+
+  return (
+    <g style={{ mixBlendMode: 'screen' }} opacity={intensity * f}>
+      <defs>
+        <radialGradient id={`bh-${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFF9EB" stopOpacity={0.92} />
+          <stop offset="22%" stopColor={color} stopOpacity={0.62} />
+          <stop offset="58%" stopColor={color} stopOpacity={0.22} />
+          <stop offset="100%" stopColor={color} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <circle cx={cx} cy={cy} r={radius * 1.45} fill={`url(#bh-${uid})`} />
+      <circle cx={cx} cy={cy} r={radius * 0.55} fill={`url(#bh-${uid})`} opacity={0.75} />
+    </g>
+  );
+};
+
+/**
+ * Gaussian-Feathered Soft Volumetric Light Shaft (ZERO hard laser edges!)
+ * Render INSIDE the same ParallaxPlane2D as its lamp/streetlamp so zooms stay 100% locked.
+ */
+export const SoftVolumetricBeam2D: React.FC<{
   x: number;
   y: number;
-  spreadBottom: number;
-  length: number;
-  color: string;
+  topWidth?: number;
+  bottomWidth?: number;
+  length?: number;
+  color?: string;
   opacity?: number;
+  blurStdDev?: number;
   flicker?: boolean;
-}
+}> = ({
+  x,
+  y,
+  topWidth = 64,
+  bottomWidth = 520,
+  length = 760,
+  color = '#FFBE6B',
+  opacity = 0.44,
+  blurStdDev = 26,
+  flicker = false,
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const frame = useCurrentFrame();
+  const f = flicker ? 0.9 + Math.sin(frame * 1.6) * 0.08 : 1;
 
-export interface FloorLightPool2D {
+  return (
+    <g style={{ mixBlendMode: 'screen' }} opacity={opacity * f}>
+      <defs>
+        <filter id={`vb-blur-${uid}`} x="-40%" y="-20%" width="180%" height="140%">
+          <feGaussianBlur stdDeviation={blurStdDev} />
+        </filter>
+        <linearGradient id={`vb-grad-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFF4D8" stopOpacity={0.95} />
+          <stop offset="28%" stopColor={color} stopOpacity={0.52} />
+          <stop offset="72%" stopColor={color} stopOpacity={0.14} />
+          <stop offset="100%" stopColor={color} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <polygon
+        points={`${x - topWidth * 0.5},${y} ${x + topWidth * 0.5},${y} ${x + bottomWidth * 0.5},${y + length} ${x - bottomWidth * 0.5},${y + length}`}
+        fill={`url(#vb-grad-${uid})`}
+        filter={`url(#vb-blur-${uid})`}
+      />
+    </g>
+  );
+};
+
+/**
+ * Blurred Elliptical Floor / Tabletop / Wet-Asphalt Light Pool (World-Space!)
+ */
+export const SurfaceReflectionPool2D: React.FC<{
   cx: number;
   cy: number;
   rx: number;
   ry: number;
-  color: string;
+  color?: string;
   opacity?: number;
-}
-
-const MOOD_VEIL: Record<Lighting2DMood, { veilColor: string; veilOpacity: number; gradeColor: string }> = {
-  rainy_street_noir: { veilColor: '#121B30', veilOpacity: 0.64, gradeColor: '#1D2F52' },
-  warm_diner_night: { veilColor: '#21171C', veilOpacity: 0.50, gradeColor: '#4A2B1D' },
-  fluorescent_kitchen: { veilColor: '#2E3B3E', veilOpacity: 0.20, gradeColor: '#CFE8F0' },
-  cozy_lamp_interior: { veilColor: '#1F1824', veilOpacity: 0.54, gradeColor: '#4A3422' },
-  midnight_bedroom_screen: { veilColor: '#0E1324', veilOpacity: 0.68, gradeColor: '#17364F' },
-  golden_classroom: { veilColor: '#3B2E1E', veilOpacity: 0.18, gradeColor: '#FFE5B4' },
-  crimson_tension: { veilColor: '#380A10', veilOpacity: 0.60, gradeColor: '#66141C' },
-  stormy_alley: { veilColor: '#111A26', veilOpacity: 0.62, gradeColor: '#25384F' },
+  blurStdDev?: number;
+}> = ({ cx, cy, rx, ry, color = '#FFBE6B', opacity = 0.42, blurStdDev = 14 }) => {
+  const uid = useId().replace(/:/g, '');
+  return (
+    <g style={{ mixBlendMode: 'screen' }} opacity={opacity}>
+      <defs>
+        <filter id={`rp-blur-${uid}`} x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation={blurStdDev} />
+        </filter>
+        <radialGradient id={`rp-grad-${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFF4DC" stopOpacity={0.85} />
+          <stop offset="50%" stopColor={color} stopOpacity={0.42} />
+          <stop offset="100%" stopColor={color} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#rp-grad-${uid})`} filter={`url(#rp-blur-${uid})`} />
+    </g>
+  );
 };
 
-export const Lighting2DRig: React.FC<{
-  mood: Lighting2DMood;
-  cones?: PracticalCone2D[];
-  pools?: FloorLightPool2D[];
-  width?: number;
-  height?: number;
-}> = ({ mood, cones = [], pools = [], width = 1080, height = 1920 }) => {
-  const uid = useId().replace(/:/g, '');
-  const frame = useCurrentFrame();
-  const cfg = MOOD_VEIL[mood];
+const POST_GRADE_PRESETS: Record<
+  Lighting2DMood,
+  { multiplyColor: string; multiplyOpacity: number; gradeTint: string; vignetteStrength: number }
+> = {
+  rainy_street_noir: { multiplyColor: '#131D34', multiplyOpacity: 0.38, gradeTint: '#1C3054', vignetteStrength: 0.54 },
+  warm_diner_night: { multiplyColor: '#23161B', multiplyOpacity: 0.34, gradeTint: '#4D2B1A', vignetteStrength: 0.50 },
+  fluorescent_kitchen: { multiplyColor: '#29383B', multiplyOpacity: 0.14, gradeTint: '#CBEAF2', vignetteStrength: 0.28 },
+  cozy_lamp_interior: { multiplyColor: '#1E1624', multiplyOpacity: 0.38, gradeTint: '#4D3520', vignetteStrength: 0.48 },
+  midnight_bedroom_screen: { multiplyColor: '#0E1426', multiplyOpacity: 0.46, gradeTint: '#163854', vignetteStrength: 0.58 },
+  golden_classroom: { multiplyColor: '#3A2B1C', multiplyOpacity: 0.14, gradeTint: '#FFE2A8', vignetteStrength: 0.26 },
+  crimson_tension: { multiplyColor: '#4A0A12', multiplyOpacity: 0.52, gradeTint: '#801420', vignetteStrength: 0.62 },
+  stormy_alley: { multiplyColor: '#101A28', multiplyOpacity: 0.42, gradeTint: '#243A52', vignetteStrength: 0.55 },
+};
 
+/**
+ * Screen-Space Cinema Post-Grade, Radial Vignette & Subtle Cohesion Veil
+ */
+export const CinemaPostGrade2D: React.FC<{ mood: Lighting2DMood }> = ({ mood }) => {
+  const cfg = POST_GRADE_PRESETS[mood];
   return (
-    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 40 }}>
-      {/* Layer 1: Unified Multiply Darkness Veil */}
+    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 70 }}>
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          backgroundColor: cfg.veilColor,
-          opacity: cfg.veilOpacity,
+          backgroundColor: cfg.multiplyColor,
+          opacity: cfg.multiplyOpacity,
           mixBlendMode: 'multiply',
         }}
       />
-
-      {/* Layer 2: Volumetric Screen Light Cones & Elliptical Surface Pools */}
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        width="100%"
-        height="100%"
-        preserveAspectRatio="xMidYMid slice"
-        style={{ position: 'absolute', inset: 0, mixBlendMode: 'screen' }}
-      >
-        <defs>
-          {cones.map((c, idx) => (
-            <linearGradient key={`cg-${idx}`} id={`cone-${uid}-${idx}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={c.color} stopOpacity={c.opacity ?? 0.58} />
-              <stop offset="65%" stopColor={c.color} stopOpacity={(c.opacity ?? 0.58) * 0.25} />
-              <stop offset="100%" stopColor={c.color} stopOpacity={0} />
-            </linearGradient>
-          ))}
-          {pools.map((p, idx) => (
-            <radialGradient key={`pg-${idx}`} id={`pool-${uid}-${idx}`} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor={p.color} stopOpacity={p.opacity ?? 0.52} />
-              <stop offset="55%" stopColor={p.color} stopOpacity={(p.opacity ?? 0.52) * 0.24} />
-              <stop offset="100%" stopColor={p.color} stopOpacity={0} />
-            </radialGradient>
-          ))}
-        </defs>
-
-        {cones.map((c, idx) => {
-          const flick = c.flicker ? 0.88 + Math.sin(frame * 1.7 + idx) * 0.08 : 1;
-          return (
-            <polygon
-              key={`c-${idx}`}
-              points={`${c.x - 28},${c.y} ${c.x + 28},${c.y} ${c.x + c.spreadBottom * 0.5},${c.y + c.length} ${c.x - c.spreadBottom * 0.5},${c.y + c.length}`}
-              fill={`url(#cone-${uid}-${idx})`}
-              opacity={flick}
-            />
-          );
-        })}
-
-        {pools.map((p, idx) => (
-          <ellipse
-            key={`p-${idx}`}
-            cx={p.cx}
-            cy={p.cy}
-            rx={p.rx}
-            ry={p.ry}
-            fill={`url(#pool-${uid}-${idx})`}
-          />
-        ))}
-      </svg>
-
-      {/* Layer 3: Subtle Soft-Light Cinema Color Grade */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          backgroundColor: cfg.gradeColor,
+          backgroundColor: cfg.gradeTint,
           opacity: 0.14,
           mixBlendMode: 'soft-light',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: `radial-gradient(circle at 50% 48%, transparent 48%, rgba(5, 4, 12, ${cfg.vignetteStrength}) 100%)`,
         }}
       />
     </div>

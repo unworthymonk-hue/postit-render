@@ -1,12 +1,79 @@
 {
+  "project": "The Midnight Diner v2 (Mode A 10s Demo)",
   "fps": 30,
-  "durationInFrames": 300,
+  "totalFrames": 300,
   "cues": [
-    { "frame": 0, "shot": 1, "cue": "rain_ambience_loop", "note": "Steady rain on wet street" },
-    { "frame": 0, "shot": 1, "cue": "streetlamp_buzz", "note": "Flickering amber lamp hum" },
-    { "frame": 89, "shot": 1, "cue": "whoosh_wipe", "note": "Lamppost whip, 7 frames" },
-    { "frame": 96, "shot": 2, "cue": "diner_interior_hum", "note": "Warm room tone, pendant buzz" },
-    { "frame": 148, "shot": 2, "cue": "table_slam_impact", "note": "Stranger slams table" },
-    { "frame": 268, "shot": 4, "cue": "chapter_sting", "note": "Title card hit" }
+    {
+      "id": "sfx_rain_alley_bed",
+      "shot": 1,
+      "startFrame": 0,
+      "endFrame": 96,
+      "timeSec": 0.0,
+      "sound": "steady_city_night_rain_and_distant_traffic_ambience",
+      "gainDb": -14
+    },
+    {
+      "id": "sfx_wet_footsteps",
+      "shot": 1,
+      "startFrame": 6,
+      "endFrame": 88,
+      "timeSec": 0.2,
+      "sound": "sneaker_footsteps_on_wet_asphalt_steady_pace",
+      "gainDb": -12
+    },
+    {
+      "id": "sfx_foreground_wipe_whoosh",
+      "shot": 1,
+      "startFrame": 89,
+      "endFrame": 96,
+      "timeSec": 2.97,
+      "sound": "tight_cinematic_low_whoosh_wipe_7f",
+      "gainDb": -6
+    },
+    {
+      "id": "sfx_diner_ambience_bed",
+      "shot": 2,
+      "startFrame": 96,
+      "endFrame": 268,
+      "timeSec": 3.2,
+      "sound": "late_night_diner_hum_rain_on_glass_muffled_jazz",
+      "gainDb": -18
+    },
+    {
+      "id": "sfx_coffee_sip",
+      "shot": 2,
+      "startFrame": 126,
+      "endFrame": 150,
+      "timeSec": 4.2,
+      "sound": "calm_coffee_cup_sip_and_ceramic_clink",
+      "gainDb": -10
+    },
+    {
+      "id": "sfx_table_slam_impact",
+      "shot": 2,
+      "startFrame": 148,
+      "endFrame": 168,
+      "timeSec": 4.93,
+      "sound": "heavy_table_slam_impact_with_diner_condiment_rattle",
+      "gainDb": -2
+    },
+    {
+      "id": "sfx_deadpan_eye_glance_beat",
+      "shot": 3,
+      "startFrame": 210,
+      "endFrame": 222,
+      "timeSec": 7.0,
+      "sound": "subtle_room_tone_dip_for_deadpan_beat",
+      "gainDb": -16
+    },
+    {
+      "id": "sfx_chapter_card_sting",
+      "shot": 4,
+      "startFrame": 268,
+      "endFrame": 300,
+      "timeSec": 8.93,
+      "sound": "warm_noir_piano_and_sub_bass_chapter_sting",
+      "gainDb": -5
+    }
   ]
 }

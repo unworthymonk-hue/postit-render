@@ -16,6 +16,7 @@ interface CameraState {
   rotateDeg: number;
   shakeX: number;
   shakeY: number;
+  transformOrigin: string;
 }
 
 const Camera2DContext = createContext<CameraState>({
@@ -25,6 +26,7 @@ const Camera2DContext = createContext<CameraState>({
   rotateDeg: 0,
   shakeX: 0,
   shakeY: 0,
+  transformOrigin: '50% 50%',
 });
 
 export interface Cinema2DCameraRigProps {
@@ -36,11 +38,8 @@ export interface Cinema2DCameraRigProps {
   toY?: number;
   fromZoom?: number;
   toZoom?: number;
-  /** Optional focal center X/Y as percentages (e.g. '50% 42%') */
   transformOrigin?: string;
-  /** Subtle living handheld drift strength (0 = tripod, 1 = subtle handheld) */
   handheldStrength?: number;
-  /** Exact local frames where damped impact shake triggers (e.g. table slam) */
   impactFrames?: number[];
   impactStrength?: number;
   children: React.ReactNode;
@@ -76,14 +75,12 @@ export const Cinema2DCameraRig: React.FC<Cinema2DCameraRigProps> = ({
   let zoom = interpolate(progress, [0, 1], [fromZoom, toZoom]);
   let rotateDeg = preset === 'dutch_tension' ? interpolate(progress, [0, 1], [0, 3.2]) : 0;
 
-  // Living micro-handheld breathing (deterministic sinusoids)
   if (handheldStrength > 0) {
-    panX += Math.sin(t * 1.9) * 2.4 * handheldStrength;
-    panY += Math.cos(t * 1.45) * 2.0 * handheldStrength;
-    rotateDeg += Math.sin(t * 1.1) * 0.22 * handheldStrength;
+    panX += Math.sin(t * 1.9) * 2.2 * handheldStrength;
+    panY += Math.cos(t * 1.45) * 1.8 * handheldStrength;
+    rotateDeg += Math.sin(t * 1.1) * 0.2 * handheldStrength;
   }
 
-  // Damped exponential impact shake
   let shakeX = 0;
   let shakeY = 0;
   for (const impF of impactFrames) {
@@ -96,15 +93,14 @@ export const Cinema2DCameraRig: React.FC<Cinema2DCameraRigProps> = ({
   }
 
   return (
-    <Camera2DContext.Provider value={{ panX, panY, zoom, rotateDeg, shakeX, shakeY }}>
+    <Camera2DContext.Provider value={{ panX, panY, zoom, rotateDeg, shakeX, shakeY, transformOrigin }}>
       <div
         style={{
           position: 'relative',
           width: '100%',
           height: '100%',
           overflow: 'hidden',
-          backgroundColor: '#0A0B10',
-          transformOrigin,
+          backgroundColor: '#07080E',
         }}
       >
         {children}
@@ -113,10 +109,6 @@ export const Cinema2DCameraRig: React.FC<Cinema2DCameraRigProps> = ({
   );
 };
 
-/**
- * Multi-Plane Parallax Layer Container
- * depth: 0.15 (sky), 0.55 (architecture), 0.85 (props), 1.0 (characters), 1.35 (foreground)
- */
 export const ParallaxPlane2D: React.FC<{
   depth?: number;
   blurPx?: number;
@@ -125,13 +117,14 @@ export const ParallaxPlane2D: React.FC<{
   const cam = useContext(Camera2DContext);
   const dx = (cam.panX + cam.shakeX) * depth;
   const dy = (cam.panY + cam.shakeY) * depth;
-  const planeZoom = 1 + (cam.zoom - 1) * (0.45 + 0.55 * depth);
+  const planeZoom = 1 + (cam.zoom - 1) * (0.55 + 0.45 * depth);
 
   return (
     <div
       style={{
         position: 'absolute',
         inset: 0,
+        transformOrigin: cam.transformOrigin,
         transform: `translate3d(${dx}px, ${dy}px, 0) scale(${planeZoom}) rotate(${cam.rotateDeg}deg)`,
         filter: blurPx > 0 ? `blur(${blurPx}px)` : undefined,
         willChange: 'transform',
@@ -143,15 +136,12 @@ export const ParallaxPlane2D: React.FC<{
   );
 };
 
-/**
- * Fast 6-8 Frame Foreground Occluder Wipe (zero sluggish black stalls!)
- */
 export const FastForegroundWipe2D: React.FC<{
   startFrame: number;
   durationFrames?: number;
   direction?: 'left' | 'right';
   color?: string;
-}> = ({ startFrame, durationFrames = 7, direction = 'left', color = '#090A10' }) => {
+}> = ({ startFrame, durationFrames = 7, direction = 'left', color = '#08090F' }) => {
   const frame = useCurrentFrame();
   if (frame < startFrame || frame > startFrame + durationFrames) return null;
 

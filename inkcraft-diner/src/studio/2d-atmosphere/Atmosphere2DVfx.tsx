@@ -7,7 +7,7 @@ export const WeatherParticles2D: React.FC<{
   width?: number;
   height?: number;
   groundY?: number;
-}> = ({ mode, count = 65, width = 1080, height = 1920, groundY = 1480 }) => {
+}> = ({ mode, count = 75, width = 1080, height = 1920, groundY = 1480 }) => {
   const frame = useCurrentFrame();
 
   return (
@@ -24,9 +24,9 @@ export const WeatherParticles2D: React.FC<{
         const speed = 0.75 + ((i * 73) % 100) / 160;
 
         if (mode === 'rain') {
-          const y = ((seedY * height + frame * 36 * speed) % (height + 160)) - 80;
-          const x = ((seedX * width - frame * 5.5 * speed) % width + width) % width;
-          const len = 34 + (i % 24);
+          const y = ((seedY * height + frame * 38 * speed) % (height + 160)) - 80;
+          const x = ((seedX * width - frame * 5.8 * speed) % width + width) % width;
+          const len = 36 + (i % 28);
           return (
             <line
               key={i}
@@ -34,10 +34,10 @@ export const WeatherParticles2D: React.FC<{
               y1={y}
               x2={x - len * 0.16}
               y2={y + len}
-              stroke="#B8D4F2"
-              strokeWidth={1.6}
+              stroke="#C4DDF7"
+              strokeWidth={i % 4 === 0 ? 2.1 : 1.4}
               strokeLinecap="round"
-              opacity={0.34}
+              opacity={i % 4 === 0 ? 0.42 : 0.28}
             />
           );
         }
@@ -45,8 +45,8 @@ export const WeatherParticles2D: React.FC<{
         if (mode === 'dust') {
           const x = seedX * width + Math.sin(frame * 0.03 + i) * 28;
           const y = ((seedY * height - frame * 0.65 * speed) % height + height) % height;
-          const r = 1.6 + (i % 3) * 0.9;
-          return <circle key={i} cx={x} cy={y} r={r} fill="#FFE2A8" opacity={0.28 + Math.sin(frame * 0.08 + i) * 0.14} />;
+          const r = 1.5 + (i % 3) * 0.9;
+          return <circle key={i} cx={x} cy={y} r={r} fill="#FFE2A8" opacity={0.26 + Math.sin(frame * 0.08 + i) * 0.15} />;
         }
 
         const sx = (seedX * width + Math.sin(frame * 0.05 + i) * 24 + width) % width;
@@ -54,15 +54,14 @@ export const WeatherParticles2D: React.FC<{
         return <circle key={i} cx={sx} cy={sy} r={2.2 + (i % 3)} fill="#EBF3FF" opacity={0.62} />;
       })}
 
-      {/* Puddle splash ripples on rain shots */}
       {mode === 'rain' &&
-        Array.from({ length: 12 }).map((_, i) => {
+        Array.from({ length: 14 }).map((_, i) => {
           const cycle = (frame + i * 7) % 20;
           const p = cycle / 20;
-          const rx = 5 + p * 26;
-          const ry = 2 + p * 7;
+          const rx = 5 + p * 28;
+          const ry = 2 + p * 7.5;
           const cx = 80 + ((i * 183) % (width - 160));
-          const cy = groundY + ((i * 67) % 240);
+          const cy = groundY + ((i * 67) % 260);
           return (
             <ellipse
               key={`rip-${i}`}
@@ -71,9 +70,9 @@ export const WeatherParticles2D: React.FC<{
               rx={rx}
               ry={ry}
               fill="none"
-              stroke="#C4DEF8"
-              strokeWidth={1.4}
-              opacity={(1 - p) * 0.4}
+              stroke="#CBE3FA"
+              strokeWidth={1.5}
+              opacity={(1 - p) * 0.44}
             />
           );
         })}
@@ -105,16 +104,44 @@ export const SteamCurls2D: React.FC<{ x: number; y: number; scale?: number }> = 
   );
 };
 
-export const CinemaVignetteOverlay: React.FC<{ strength?: number }> = ({ strength = 0.52 }) => (
+/**
+ * Clean Viral Outlined Cinema Subtitles (ZERO ugly grey boxes!)
+ */
+export const CinemaSubtitle2D: React.FC<{
+  words: Array<{ text: string; highlight?: 'red' | 'gold' }>;
+  bottomPx?: number;
+}> = ({ words, bottomPx = 220 }) => (
   <div
     style={{
       position: 'absolute',
-      inset: 0,
+      left: 56,
+      right: 56,
+      bottom: bottomPx,
+      display: 'flex',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
+      gap: '0 14px',
+      zIndex: 82,
       pointerEvents: 'none',
-      zIndex: 65,
-      background: `radial-gradient(circle at 50% 48%, transparent 52%, rgba(6, 5, 12, ${strength}) 100%)`,
     }}
-  />
+  >
+    {words.map((w, i) => (
+      <span
+        key={i}
+        style={{
+          fontFamily: 'Impact, "Arial Black", sans-serif',
+          fontSize: 54,
+          lineHeight: 1.15,
+          letterSpacing: 0.6,
+          color: w.highlight === 'red' ? '#FF4D57' : w.highlight === 'gold' ? '#FFD166' : '#FFFFFF',
+          WebkitTextStroke: '3.2px #0D0B12',
+          textShadow: '0 6px 14px rgba(0, 0, 0, 0.78)',
+        }}
+      >
+        {w.text}
+      </span>
+    ))}
+  </div>
 );
 
 export const OpaqueLuxuryChapterCard: React.FC<{
@@ -178,15 +205,7 @@ export const OpaqueLuxuryChapterCard: React.FC<{
       >
         {title}
       </div>
-      <div
-        style={{
-          width: ruleW,
-          height: 2,
-          backgroundColor: '#E0B864',
-          marginTop: 26,
-          opacity: 0.85,
-        }}
-      />
+      <div style={{ width: ruleW, height: 2, backgroundColor: '#E0B864', marginTop: 26, opacity: 0.85 }} />
     </div>
   );
 };
