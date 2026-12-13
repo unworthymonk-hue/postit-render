@@ -118,7 +118,7 @@ def build_shot(index: int, shot: dict, ctx: Context) -> None:
             props.build_chair(origin.z, Vector((hips.x, hips.y, 0.0)), seat_top, fwd, chair_mat)
             info["seat_top_m"] = round(seat_top, 3)
 
-    key_light, rim_light = sets.build_lights(origin, fwd, right, shot["lights"])
+    sets.build_lights(origin, fwd, right, shot["lights"])
 
     cam_spec = shot["camera"]
     lens = float(cam_spec.get("lens", 35))

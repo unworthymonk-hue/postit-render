@@ -50,10 +50,11 @@ FRAME_RIGHT_CLEAR = 0.15                # Shorts action buttons
 FRAME_BOTTOM_CLEAR = 0.22               # YouTube title and progress UI
 RECT_PAD = 0.01
 
-# Compositor glow. Anything emitting at or below this value never blooms,
-# so white captions (0.95) stay razor sharp.
-GLOW_THRESHOLD = 1.0
-GLOW_SIZE = 7
+# Compositor glow. Anything emitting at or below GLOW_THRESHOLD never blooms, so
+# captions (0.95) and HUD labels (0.85) stay razor sharp. Wall signs (3.0) still glow.
+GLOW_THRESHOLD = 1.35   # v2 tuned: only genuinely hot emitters bloom
+GLOW_SIZE = 6
+GLOW_MIX = -0.30        # negative mix keeps the image sharp and adds a tight halo
 CAPTION_EMISSION = 0.95
 HUD_EMISSION = 0.85
 
@@ -65,3 +66,28 @@ LIGHT_PALETTES = {
     "monster_rim": {"key": (0.9, 0.9, 1.0), "rim": (1.0, 0.1, 0.05), "key_w": 280.0, "rim_w": 320.0},
 }
 LIGHT_CUTOFF_M = 12.0  # keeps each shot's lights from touching its neighbours
+
+# Colour and material look, applied after the world and materials are built (see look.py).
+LOOK = {
+    "view_transform": "AgX",
+    "look": "AgX - Punchy",
+    "exposure": 0.05,
+    "gamma": 1.0,
+    "hdri_camera_strength": 0.75,  # sky seen by the camera
+    "hdri_light_strength": 0.18,   # sky used for ambient light; low keeps shadows deep
+    "saturation": 1.28,
+    "value": 0.88,
+    "cloth_roughness": 0.78,       # kills plastic shine on cloth
+    "skin_roughness": 0.52,
+    "specular_max": 0.22,          # caps Specular IOR Level on non-metal, non-eye materials
+    "sss_weight": 0.10,            # warm subsurface on skin, so faces are not grey putty
+    "sss_scale": 0.015,
+}
+
+# Split-tone grade and edge vignette, run on the compositor after the glow.
+GRADE = {
+    "lift": (0.985, 0.995, 1.015),   # cool shadows
+    "gamma": (1.0, 1.0, 1.0),
+    "gain": (1.025, 1.005, 0.975),   # warm highlights
+    "vignette": 0.18,                # 0 disables the vignette
+}

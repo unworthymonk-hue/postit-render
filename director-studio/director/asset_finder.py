@@ -201,6 +201,12 @@ def validate_plan(assets: dict, plan: dict) -> list[str]:
         used_kinds.add(shot.get("floor", "concrete"))
         if shot.get("sky") and shot["sky"] not in HDRI_RULES:
             problems.append(f"{shot['id']}: unknown sky '{shot['sky']}' (use night, sunset or interior)")
+    import light_preset_data
+    known_lights = set(config.LIGHT_PALETTES) | set(light_preset_data.PRESETS)
+    for shot in plan["shots"]:
+        if shot.get("lights") not in known_lights:
+            problems.append(f"{shot['id']}: unknown lights '{shot.get('lights')}' "
+                            f"(use one of: {', '.join(sorted(known_lights))})")
     for clip in sorted(used_clips):
         if clip not in CLIP_RULES:
             problems.append(f"plan uses unknown clip '{clip}'")

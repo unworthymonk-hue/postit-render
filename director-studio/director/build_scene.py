@@ -18,6 +18,7 @@ import compat_bpy  # noqa: E402
 import config  # noqa: E402
 import shots  # noqa: E402
 import sets  # noqa: E402
+import look  # noqa: E402
 import vfx_hud  # noqa: E402
 
 
@@ -29,6 +30,7 @@ def parse_args():
     p.add_argument("--out", default=str(config.OUTPUT_DIR))
     p.add_argument("--render", action="store_true", help="render PNG frames (needs a GPU or EGL/Xvfb)")
     p.add_argument("--save-blend", action="store_true", help="also save the built scene as .blend")
+    p.add_argument("--no-look", action="store_true", help="skip the AgX / HDRI-split / material look")
     p.add_argument("--frames", nargs=2, type=int, metavar=("START", "END"),
                    help="render only this frame range (e.g. 150 150 for one still)")
     return p.parse_args(argv)
@@ -73,7 +75,11 @@ def main() -> int:
         shots.build_shot(index, shot, ctx)
 
     sets.build_world(scene, ctx.world_shots)
-    vfx_hud.add_glow(scene)
+    look_report = None if args.no_look else look.apply(scene)
+    if look_report and not look_report["world_chain_intact"]:
+        print("[WARN] world sky chain is not intact after the look split; sky switching may fail")
+    preset = config.PRESETS[args.mode]
+    vfx_hud.setup_compositor(scene, preset["width"], preset["height"], grade=not args.no_look)
     last_frame = max(s["frames"][1] for s in plan["shots"])
     scene.frame_start = 1
     scene.frame_end = last_frame
@@ -85,7 +91,8 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     (out / "diagnostics.json").write_text(json.dumps(
         {"mode": args.mode, "plan": plan.get("name"), "frames": last_frame,
-         "shots": ctx.report, "warnings": ctx.warnings}, indent=2), encoding="utf-8")
+         "look": look_report, "shots": ctx.report, "warnings": ctx.warnings}, indent=2),
+        encoding="utf-8")
     print(f"[build] {len(plan['shots'])} shots, {last_frame} frames, {len(ctx.warnings)} warnings")
 
     if args.save_blend:

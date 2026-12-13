@@ -5,7 +5,8 @@
 #   scripts/render.sh final                    # 1080x1920, whole plan
 #   FRAMES="40 40" scripts/render.sh preview   # one still, for a quick look
 #
-# Environment: BLENDER (path to the blender binary), PLAN, OUT, FRAMES, PYTHON.
+# Environment: BLENDER (path to the blender binary), PLAN, OUT, FRAMES, PYTHON,
+#                LOOK=0 to skip the colour look.
 set -euo pipefail
 
 MODE="${1:-preview}"
@@ -24,6 +25,9 @@ OUT="${OUT:-out/$MODE}"
 "$PYTHON" director/check_library.py --plan "$PLAN"
 
 ARGS=(--mode "$MODE" --plan "$PLAN" --out "$OUT" --render --save-blend)
+if [ "${LOOK:-1}" = "0" ]; then
+  ARGS+=(--no-look)  # render without the colour look, for before-and-after comparisons
+fi
 if [ -n "${FRAMES:-}" ]; then
   # shellcheck disable=SC2206  # FRAMES is two integers by design
   ARGS+=(--frames $FRAMES)

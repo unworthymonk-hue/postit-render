@@ -11,6 +11,7 @@ from mathutils import Matrix, Vector
 
 import compat_bpy
 import config
+import light_preset_data
 import props
 
 _images: dict = {}
@@ -142,26 +143,45 @@ def build_world(scene, shot_worlds: list[dict]) -> None:
                 kp.interpolation = "CONSTANT"
 
 
-def build_lights(origin: Vector, fwd: Vector, right: Vector, palette_name: str):
-    pal = config.LIGHT_PALETTES[palette_name]
+def build_lights(origin: Vector, fwd: Vector, right: Vector, name: str) -> list:
+    """Lights for a shot: a named signature preset, or one of the palette key/rim rigs."""
+    if name in light_preset_data.PRESETS:
+        return _build_preset(origin, fwd, right, name)
+    pal = config.LIGHT_PALETTES[name]
     up = Vector((0, 0, 1))
-    key = _area_light(f"key_{origin.x:.0f}", origin + right * 1.6 + fwd * 2.6 + up * 2.2,
+    key = _make_light(f"key_{origin.x:.0f}", "AREA", origin + right * 1.6 + fwd * 2.6 + up * 2.2,
                       origin + up * 1.0, pal["key"], pal["key_w"], size=2.2)
-    rim = _area_light(f"rim_{origin.x:.0f}", origin - fwd * 2.2 - right * 1.4 + up * 2.4,
+    rim = _make_light(f"rim_{origin.x:.0f}", "AREA", origin - fwd * 2.2 - right * 1.4 + up * 2.4,
                       origin + up * 1.2, pal["rim"], pal["rim_w"], size=1.2)
-    return key, rim
+    return [key, rim]
 
 
-def _area_light(name, location, target, color, power, size):
-    data = bpy.data.lights.new(name, "AREA")
-    data.energy = power
-    data.color = color
-    data.size = size
+def _build_preset(origin: Vector, fwd: Vector, right: Vector, name: str) -> list:
+    subject = origin + Vector(light_preset_data.SUBJECT_OFFSET)
+    tag = f"_{origin.x:.0f}"
+    lights = []
+    for lname, kind, offset, energy, colour, size, target in light_preset_data.PRESETS[name]:
+        x, y, z = offset
+        loc = origin + right * x - fwd * y + Vector((0, 0, z))  # v2 +y is behind the subject
+        tgt = subject if target == "subject" else None
+        lights.append(_make_light(f"{lname}{tag}", kind, loc, tgt, colour, energy, size=size))
+    return lights
+
+
+def _make_light(name, kind, location, target, colour, power, size):
+    data = bpy.data.lights.new(name, kind)
+    data.energy = float(power)
+    data.color = tuple(colour[:3])
+    if kind == "AREA":
+        data.size = float(size)
+    else:
+        data.shadow_soft_size = float(size)
     compat_bpy.set_light_cutoff(data, config.LIGHT_CUTOFF_M)
     obj = bpy.data.objects.new(name, data)
     bpy.context.scene.collection.objects.link(obj)
     obj.location = location
-    direction = (Vector(target) - Vector(location)).normalized()
-    obj.rotation_mode = "QUATERNION"
-    obj.rotation_quaternion = direction.to_track_quat("-Z", "Y")
+    if target is not None:
+        direction = (Vector(target) - Vector(location)).normalized()
+        obj.rotation_mode = "QUATERNION"
+        obj.rotation_quaternion = direction.to_track_quat("-Z", "Y")
     return obj

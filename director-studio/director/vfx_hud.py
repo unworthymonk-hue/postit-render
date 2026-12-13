@@ -16,16 +16,51 @@ import props
 from cameras import screen_rect
 
 
-def add_glow(scene) -> None:
-    """Bloom only above GLOW_THRESHOLD, via a compositor fog-glow node."""
+def setup_compositor(scene, width: int, height: int, grade: bool = True) -> None:
+    """Glow, then an optional split-tone grade and edge vignette.
+
+    RenderLayers -> FOG_GLOW (threshold above the captions) -> Lift/Gamma/Gain balance
+    -> multiply vignette -> Composite. The vignette is an ellipse mask, blurred, and
+    multiplied in at GRADE["vignette"] strength.
+    """
     tree = compat_bpy.compositor_tree(scene)
     tree.nodes.clear()
+    links = tree.links
     rl = tree.nodes.new("CompositorNodeRLayers")
     glare = tree.nodes.new("CompositorNodeGlare")
-    comp = tree.nodes.new("CompositorNodeComposite")
     compat_bpy.set_glare(glare, config.GLOW_THRESHOLD, config.GLOW_SIZE)
-    tree.links.new(rl.outputs["Image"], glare.inputs["Image"])
-    tree.links.new(glare.outputs["Image"], comp.inputs["Image"])
+    glare.mix = config.GLOW_MIX
+    links.new(rl.outputs["Image"], glare.inputs["Image"])
+    last = glare.outputs["Image"]
+
+    if grade:
+        balance = tree.nodes.new("CompositorNodeColorBalance")
+        balance.correction_method = "LIFT_GAMMA_GAIN"
+        balance.lift = config.GRADE["lift"]
+        balance.gamma = config.GRADE["gamma"]
+        balance.gain = config.GRADE["gain"]
+        links.new(last, balance.inputs["Image"])
+        last = balance.outputs["Image"]
+
+        if config.GRADE["vignette"] > 0.0:
+            mask = tree.nodes.new("CompositorNodeEllipseMask")
+            mask.mask_width = 0.88
+            mask.mask_height = 0.92
+            blur = tree.nodes.new("CompositorNodeBlur")
+            blur.filter_type = "FAST_GAUSS"
+            blur.use_relative = False
+            blur.size_x = max(1, int(width * 0.12))
+            blur.size_y = max(1, int(height * 0.12))
+            multiply = tree.nodes.new("CompositorNodeMixRGB")
+            multiply.blend_type = "MULTIPLY"
+            multiply.inputs["Fac"].default_value = config.GRADE["vignette"]
+            links.new(mask.outputs["Mask"], blur.inputs["Image"])
+            links.new(last, multiply.inputs[1])
+            links.new(blur.outputs["Image"], multiply.inputs[2])
+            last = multiply.outputs["Image"]
+
+    comp = tree.nodes.new("CompositorNodeComposite")
+    links.new(last, comp.inputs["Image"])
 
 
 def view_extents(cam, depth: float, aspect: float):
