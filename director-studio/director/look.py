@@ -89,7 +89,7 @@ def world_chain_intact(scene) -> bool:
     return source.type == "MIX_SHADER" and animated
 
 
-SKIP_WORDS = ("hud", "caption", "plate", "sign", "xray", "smoke", "glass", "atmo", "phone")
+SKIP_WORDS = ("hud", "caption", "plate", "sign", "xray", "smoke", "glass", "atmo", "phone", "parallax")  # parallax: 4-fix corridor mats keep wet-floor roughness
 SKIN_WORDS = ("skin", "body", "face", "head", "arm", "hand", "leg", "torso")
 EYE_WORDS = ("eye", "cornea", "iris", "lens")
 METAL_WORDS = ("metal", "steel", "armor", "zip", "gun", "chrome")

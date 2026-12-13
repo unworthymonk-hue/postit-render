@@ -1,7 +1,7 @@
 {
   "name": "preview_10s",
   "frames_total": 300,
-  "notes": "10-second, 5-shot quality benchmark at 30 fps. Edit HUD and caption text freely.",
+  "notes": "10-second, 5-shot quality benchmark at 30 fps. v3.2 look + Claude 4-fix patch: parallax corridors + forward sprint (S2/S3), lower-third captions, S1 45mm chest-up, S3 2.3m separation/28mm, hair/roughness repair.",
   "shots": [
     {
       "id": "S1_phone_alert",
@@ -29,13 +29,14 @@
         }
       ],
       "camera": {
-        "lens": 35,
+        "lens": 45,
         "offset": [
-          0.25,
-          3.9,
-          1.25
+          0.18,
+          2.65,
+          1.47
         ],
-        "move": "handheld"
+        "move": "handheld",
+        "aim_height": 1.42
       },
       "hud": "1 NEW MESSAGE",
       "caption": "Nobody texts at 3 AM."
@@ -61,17 +62,16 @@
       "camera": {
         "lens": 35,
         "offset": [
-          4.0,
-          0.0,
-          1.0
+          0.85,
+          3.4,
+          1.2
         ],
         "move": "static"
       },
-      "scroll": {
-        "speed": 3.4
-      },
       "hud": "VAULT 00:14",
-      "caption": "Don't stop running."
+      "caption": "Don't stop running.",
+      "parallax": "vault",
+      "sprint_speed": 5.0
     },
     {
       "id": "S3_night_chase",
@@ -101,24 +101,23 @@
         }
       ],
       "monster_offset": [
-        0.0,
-        -1.6,
+        -0.65,
+        -2.3,
         0.0
       ],
       "camera": {
-        "lens": 35,
+        "lens": 28,
         "offset": [
-          1.2,
-          4.2,
-          1.2
+          1.15,
+          2.45,
+          1.15
         ],
         "move": "handheld"
       },
-      "scroll": {
-        "speed": 3.8
-      },
       "hud": "SIGNAL LOST",
-      "caption": "Don't look back."
+      "caption": "Don't look back.",
+      "parallax": "street",
+      "sprint_speed": 5.2
     },
     {
       "id": "S4_sit_idle",
