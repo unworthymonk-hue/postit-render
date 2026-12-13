@@ -17,6 +17,30 @@ esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+# InkCraft dispatch: marker file at repo root routes to inkcraft-diner Remotion preview (scale 0.5)
+if [ -f "$ROOT/../.inkcraft-mode" ]; then
+  OUT="${OUT:-out/$MODE}"
+  read -r FSTART FEND <<< "${FRAMES:-1 300}"
+  S=$((FSTART - 1)); E=$((FEND - 1))
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 > /dev/null
+  cd "$ROOT/../inkcraft-diner"
+  npm install --no-audit --no-fund
+  npx remotion render src/index.ts Demo10s "out/frames-$S" --sequence --image-format=png --scale=0.5 --frames=$S-$E --gl=swangle --concurrency=4 --timeout=180000
+  mkdir -p "$ROOT/$OUT/frames"
+  python3 - "$S" "$E" "$ROOT/$OUT/frames" <<'PYEOF'
+import os, re, shutil, sys
+s, e, dest = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
+src = f"out/frames-{s}"
+files = sorted([f for f in os.listdir(src) if f.endswith(".png")],
+               key=lambda f: int(re.findall(r"\d+", f)[-1]))
+assert len(files) == e - s + 1, f"got {len(files)} expect {e-s+1}"
+for i, f in enumerate(files):
+    shutil.copy(os.path.join(src, f), os.path.join(dest, f"f_{s+i+1:04d}.png"))
+print(f"inkcraft frames: {len(files)} -> {dest}")
+PYEOF
+  exit 0
+fi
 # Ink-Noir dispatch: marker file at repo root routes to ink_noir/build.py
 if [ -f "$ROOT/../.ink-noir-mode" ]; then
   BLENDER="${BLENDER:-blender}"
