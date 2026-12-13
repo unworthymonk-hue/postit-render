@@ -1,0 +1,42 @@
+{
+  "fps": 30,
+  "project": "The Midnight Diner (Mode A 10-Second Demo)",
+  "total_frames": 300,
+  "cues": [
+    {
+      "frame": 0,
+      "timestamp_sec": 0.0,
+      "sfx_type": "night_rain_street_bed",
+      "volume": 0.45,
+      "notes": "Steady nocturnal rain on wet asphalt + distant traffic hum"
+    },
+    {
+      "frame": 89,
+      "timestamp_sec": 2.97,
+      "sfx_type": "fast_whip_wipe_whoosh",
+      "volume": 0.65,
+      "notes": "7-frame foreground lamppost pass wipe into diner"
+    },
+    {
+      "frame": 96,
+      "timestamp_sec": 3.2,
+      "sfx_type": "diner_rain_on_glass_bed",
+      "volume": 0.35,
+      "notes": "Muffled rain against diner window + warm low fluorescent/pendant hum"
+    },
+    {
+      "frame": 148,
+      "timestamp_sec": 4.93,
+      "sfx_type": "heavy_table_slam_impact",
+      "volume": 0.85,
+      "notes": "Synced to Shot 2 local frame 52 camera impact_shake + cutlery rattle"
+    },
+    {
+      "frame": 268,
+      "timestamp_sec": 8.93,
+      "sfx_type": "cinema_sub_bass_boom",
+      "volume": 0.8,
+      "notes": "Opaque Luxury Chapter Card reveal (EPISODE I / THE MIDNIGHT DINER)"
+    }
+  ]
+}
