@@ -17,6 +17,15 @@ esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+# Diner-Toon dispatch: marker routes to diner-3d-toon Blender preview (540x960)
+if [ -f "$ROOT/../.diner-toon-mode" ]; then
+  BLENDER="${BLENDER:-blender}"
+  OUT="${OUT:-out/$MODE}"
+  read -r FSTART FEND <<< "${FRAMES:-1 300}"
+  xvfb-run -a "$BLENDER" -b --factory-startup -P "$ROOT/../diner-3d-toon/farm_render.py" -- --frames "$FSTART" "$FEND" --out "$OUT"
+  echo "diner-toon frames: $(ls "$OUT/frames" | wc -l)"
+  exit 0
+fi
 # InkCraft dispatch: marker file at repo root routes to inkcraft-diner Remotion preview (scale 0.5)
 if [ -f "$ROOT/../.inkcraft-mode" ]; then
   OUT="${OUT:-out/$MODE}"

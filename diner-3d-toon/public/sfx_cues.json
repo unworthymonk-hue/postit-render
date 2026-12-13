@@ -1,0 +1,29 @@
+{
+  "fps": 30,
+  "cues": [
+    {
+      "frame": 1,
+      "timestamp_sec": 0.0,
+      "sfx_type": "night_rain_street_ambience",
+      "volume": 0.45
+    },
+    {
+      "frame": 97,
+      "timestamp_sec": 3.23,
+      "sfx_type": "diner_rain_on_window_bed",
+      "volume": 0.35
+    },
+    {
+      "frame": 148,
+      "timestamp_sec": 4.93,
+      "sfx_type": "heavy_table_slam_impact",
+      "volume": 0.88
+    },
+    {
+      "frame": 269,
+      "timestamp_sec": 8.97,
+      "sfx_type": "cinema_sub_bass_boom",
+      "volume": 0.82
+    }
+  ]
+}
