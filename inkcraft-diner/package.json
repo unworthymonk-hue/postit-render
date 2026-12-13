@@ -2,24 +2,18 @@
   "name": "inkcraft-midnight-diner-demo",
   "version": "1.0.0",
   "private": true,
-  "description": "InkCraft 2D Cinema Studio — Mode A 10-Second Quality Demo (The Midnight Diner) built in Remotion with pure 2D Vector SVG + 2.5D Multi-Plane Parallax.",
   "scripts": {
     "dev": "remotion studio",
-    "build": "remotion bundle",
-    "typecheck": "tsc --noEmit",
-    "render:demo": "remotion render Demo10s out/demo_1080p.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --audio-bitrate=320k",
-    "render:demo:4k": "remotion render Demo10s out/demo_4k.mp4 --scale=2 --codec=h264 --crf=15 --pixel-format=yuv420p --audio-bitrate=320k",
-    "render:widescreen": "remotion render Demo10sWidescreen out/demo_widescreen_1080p.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --audio-bitrate=320k"
+    "render:demo": "remotion render Demo10s out/demo_1080p.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --audio-bitrate=320k"
   },
   "dependencies": {
-    "@remotion/cli": "^4.0.240",
+    "@remotion/cli": "^4.0.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "remotion": "^4.0.240"
+    "remotion": "^4.0.0"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "@types/react": "^18.3.12",
-    "typescript": "^5.6.3"
+    "@types/react": "^18.3.0",
+    "typescript": "^5.4.0"
   }
 }
