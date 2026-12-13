@@ -17,6 +17,16 @@ esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+# Ink-Noir dispatch: marker file at repo root routes to ink_noir/build.py
+if [ -f "$ROOT/../.ink-noir-mode" ]; then
+  BLENDER="${BLENDER:-blender}"
+  OUT="${OUT:-out/$MODE}"
+  read -r FSTART FEND <<< "${FRAMES:-1 300}"
+  xvfb-run -a "$BLENDER" -b --factory-startup -P ink_noir/build.py -- \
+    --frames "$FSTART" "$FEND" --out "$OUT" --library library --director director
+  echo "ink-noir frames: $(ls "$OUT/frames" | wc -l)"
+  exit 0
+fi
 BLENDER="${BLENDER:-blender}"
 PYTHON="${PYTHON:-python3}"
 PLAN="${PLAN:-director/plans/preview_10s.json}"
