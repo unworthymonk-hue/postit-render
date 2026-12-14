@@ -119,8 +119,8 @@ def box(name, loc, dims, mat, bevel=0.0):
 # --- floating cutaway diorama: long slab sprint track + back wall + end wall
 box("slab", (0, 0, -0.20), (11.0, 3.4, 0.40), char, bevel=0.03)
 box("floortop", (0, 0, 0.005), (11.0, 3.4, 0.03), paper_dim)
-box("backwall", (0, 1.61, 1.35), (11.0, 0.18, 2.7), paper)
-box("endwall", (5.41, 0, 1.35), (0.18, 3.4, 2.7), paper_dim)
+backwall = box("backwall", (0, 1.61, 1.35), (11.0, 0.18, 2.7), paper)
+endwall = box("endwall", (5.41, 0, 1.35), (0.18, 3.4, 2.7), paper_dim)
 box("wallcap_back", (0, 1.61, 2.74), (11.1, 0.30, 0.08), char)
 box("wallcap_end", (5.41, 0, 2.74), (0.30, 3.5, 0.08), char)
 for i, x in enumerate(range(-5, 6, 2)):  # wall panel seams + crimson signs
@@ -128,11 +128,12 @@ for i, x in enumerate(range(-5, 6, 2)):  # wall panel seams + crimson signs
 box("door", (4.55, 1.50, 0.85), (0.9, 0.07, 1.7), inkm)
 box("doorsign", (4.55, 1.45, 1.95), (0.75, 0.05, 0.22), crimson)
 box("stripe", (0, -0.55, 0.025), (11.0, 0.10, 0.012), crimson_flat)
-box("crate1", (-4.6, 1.05, 0.26), (0.52, 0.52, 0.52), char, bevel=0.02)
-box("crate2", (-4.55, 1.02, 0.74), (0.42, 0.42, 0.42), paper_dim, bevel=0.02)
-box("crate3", (2.8, 1.15, 0.26), (0.52, 0.52, 0.52), char, bevel=0.02)
+crate1 = box("crate1", (-4.6, 1.05, 0.26), (0.52, 0.52, 0.52), char, bevel=0.02)
+crate2 = box("crate2", (-4.55, 1.02, 0.74), (0.42, 0.42, 0.42), paper_dim, bevel=0.02)
+crate3 = box("crate3", (2.8, 1.15, 0.26), (0.52, 0.52, 0.52), char, bevel=0.02)
 bpy.ops.mesh.primitive_cylinder_add(location=(0.6, 1.2, 0.34), radius=0.24, depth=0.68)
 bpy.context.object.name = "barrel"
+barrel = bpy.context.object
 bpy.context.object.data.materials.append(crimson_flat)
 
 # --- characters + mocap
@@ -279,6 +280,96 @@ try:
     gp_ok = True
 except Exception:
     import traceback; traceback.print_exc(); print("GP LINE ART FAILED")
+
+# --- Ink-Noir 10/10 patch (user-supplied ink_noir_10of10_patch.py, 5 tweaks).
+# Adapted to this scene: runner/chaser = keyframed roots (run +X, back wall +Y,
+# camera side -Y); walls = backwall/endwall; props already hug the back wall
+# (y 1.02-1.20, wall inner face y=1.52) so tweak 4 shifts crates 0.20m only --
+# the patch's 0.55m would bury them/barrel inside the wall. Each tweak is
+# isolated: a failure skips that tweak and is reported, never silently.
+_patch_applied, _patch_skipped = [], []
+try:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import ink_noir_10of10_patch as noir
+except Exception:
+    import traceback; traceback.print_exc()
+    noir = None
+    _patch_skipped.append("import")
+if noir is not None:
+    def _tweak(name, fn):
+        try:
+            fn(); _patch_applied.append(name); print(f"[patch] {name} OK")
+        except Exception:
+            import traceback; traceback.print_exc()
+            _patch_skipped.append(name); print(f"[patch] {name} SKIPPED")
+    _shot_map = {}
+    def _lineart():
+        noir.clean_ink_lineart(crease_deg=164.0,
+                               keep_crease_on_characters=False, line_thickness_px=5)
+        # adaptation: self-intersection lines are the remaining cloth scribbles
+        # on these high-poly Mixamo meshes (smoke f225); contour/material stay.
+        for ob in bpy.data.objects:
+            for mod in ob.modifiers:
+                if 'LINEART' in mod.type and hasattr(mod, "use_intersection"):
+                    mod.use_intersection = False
+    _tweak("1-clean-lineart", _lineart)
+    # adaptation: dim 0.32 not 0.22 -- at 0.22 characters crush to pure ink
+    # silhouettes (smoke1 f40/f120); at 0.5 the wall blows to flat paper and
+    # the noir dark is lost (smoke2). 0.32 keeps wall mid-tone, figures read.
+    _tweak("2-true-noir-lighting", lambda: noir.apply_true_ink_noir_lighting(
+        scene=sc, wall_objs=[backwall, endwall],
+        corridor_center=(0.2, -0.1, 0.0), corridor_axis="X",
+        dim_existing_lights=0.32))
+    def _cameras():
+        _shot_map["map"] = noir.build_four_cut_camera_rig(
+            runner_obj=hero["root"], chaser_obj=zomb["root"], scene=sc,
+            corridor_axis="X", camera_side_dir=-1, fps=30, total_frames=300)
+        # adaptations (smoke-verified): patch keys only cut endpoints, but the
+        # roots ease on bezier keys at f150/f255, so tracking drifts (hero at
+        # frame edge f120); Cut 3 lens65 is too tight (head cropped f225);
+        # Cut 4 cam lands at x6.6, behind this diorama's end wall x5.41
+        # (blank wall f280). Re-key rigs/targets on sampled root positions.
+        def retrack(rig_name, tgt_name, root, frames, cam_off, tgt_off,
+                    cam_abs=None):
+            rig = bpy.data.objects[rig_name]; tgt = bpy.data.objects[tgt_name]
+            for fr in frames:
+                sc.frame_set(fr); bpy.context.view_layer.update()
+                rp = root.matrix_world.translation.copy()
+                rig.location = cam_abs[fr] if cam_abs else rp + Vector(cam_off)
+                rig.keyframe_insert("location", frame=fr)
+                tgt.location = rp + Vector(tgt_off)
+                tgt.keyframe_insert("location", frame=fr)
+            noir._set_interp(rig, "LINEAR"); noir._set_interp(tgt, "LINEAR")
+        retrack("Rig_Cam_Cut1_FrontTrack", "Tgt_Cam_Cut1_FrontTrack",
+                hero["root"], [1, 40, 75], (2.8, -1.4, 0.85), (0, 0, 1.15))
+        retrack("Rig_Cam_Cut2_SideShadowReveal", "Tgt_Cam_Cut2_SideShadowReveal",
+                hero["root"], [76, 110, 150, 195], (-0.3, -4.4, 1.25),
+                (-0.3, 0, 1.18))
+        retrack("Rig_Cam_Cut3_DutchChaserCU", "Tgt_Cam_Cut3_DutchChaserCU",
+                zomb["root"], [196, 225, 255], (3.4, -1.4, 1.45), (0.2, 0, 1.35))
+        retrack("Rig_Cam_Cut4_ExitClimax", "Tgt_Cam_Cut4_ExitClimax",
+                hero["root"], [256, 300], None, (0, 0, 1.15),
+                cam_abs={256: Vector((5.05, -2.3, 0.8)),
+                         300: Vector((5.15, -2.0, 0.9))})
+        sc.frame_set(1)
+    _tweak("3-four-cut-camera", _cameras)
+    _tweak("4-prop-lane-clear", lambda: noir.clear_corridor_prop_lane(
+        prop_objs=[crate1, crate2, crate3], runner_obj=hero["root"],
+        corridor_axis="X", back_wall_dir=+1, shift_meters=0.20))
+    def _titles():
+        if "map" not in _shot_map:
+            raise RuntimeError("no shot_map (tweak 3 failed)")
+        Path(a.out).mkdir(parents=True, exist_ok=True)
+        noir.build_punchy_comic_titles(
+            shot_map=_shot_map["map"], fps=30,
+            srt_output_path=str(Path(a.out) / "ink_noir_captions.srt"))
+        # adaptation: old captions carry keyframed hide_render, which overrides
+        # the patch's plain hide (RUN! reappeared f120) -- remove them outright.
+        for ob in list(bpy.data.objects):
+            if ob.type == "FONT" and not ob.name.startswith("NoirTitle_"):
+                bpy.data.objects.remove(ob, do_unlink=True)
+    _tweak("5-punchy-titles", _titles)
+print(f"[patch] applied={_patch_applied} skipped={_patch_skipped}")
 
 sc.render.engine = compat_bpy.eevee_engine_id()
 sc.eevee.taa_render_samples = 16
