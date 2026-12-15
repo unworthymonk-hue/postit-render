@@ -23,9 +23,8 @@ if [ -f "$ROOT/../.ep01-mode" ]; then
   OUT="${OUT:-out/$MODE}"
   read -r FSTART FEND <<< "${FRAMES:-1 300}"
   mkdir -p "$OUT/frames"
-  INKNOIR_FRAMES="$ROOT/$OUT/frames/f_" INKNOIR_OUT="$ROOT/$OUT" \
-    xvfb-run -a "$BLENDER" -b --factory-startup -P ink_noir/ep01_phone_call_test_preview.py \
-    -s "$FSTART" -e "$FEND" -a
+  xvfb-run -a "$BLENDER" -b --factory-startup -P ink_noir/build_ep01_v2.py -- \
+    --frames "$FSTART" "$FEND" --out "$OUT" --library library --director director
   echo "ep01 frames: $(ls "$OUT/frames" | wc -l)"
   exit 0
 fi
