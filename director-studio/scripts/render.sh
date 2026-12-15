@@ -17,6 +17,18 @@ esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+# EP01 dispatch: marker routes to EP01 Phone Call Test preview (540x960, frames 1-300)
+if [ -f "$ROOT/../.ep01-mode" ]; then
+  BLENDER="${BLENDER:-blender}"
+  OUT="${OUT:-out/$MODE}"
+  read -r FSTART FEND <<< "${FRAMES:-1 300}"
+  mkdir -p "$OUT/frames"
+  INKNOIR_FRAMES="$ROOT/$OUT/frames/f_" INKNOIR_OUT="$ROOT/$OUT" \
+    xvfb-run -a "$BLENDER" -b --factory-startup -P ink_noir/ep01_phone_call_test_preview.py \
+    -s "$FSTART" -e "$FEND" -a
+  echo "ep01 frames: $(ls "$OUT/frames" | wc -l)"
+  exit 0
+fi
 # Diner-Toon dispatch: marker routes to diner-3d-toon Blender preview (540x960)
 if [ -f "$ROOT/../.diner-toon-mode" ]; then
   BLENDER="${BLENDER:-blender}"
