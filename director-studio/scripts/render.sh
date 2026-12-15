@@ -17,6 +17,16 @@ esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+# Deadpan dispatch: marker routes to deadpan-studio demo preview (540x960, frames 1-300)
+if [ -f "$ROOT/../.deadpan-mode" ]; then
+  BLENDER="${BLENDER:-blender}"
+  OUT="${OUT:-out/$MODE}"
+  read -r FSTART FEND <<< "${FRAMES:-1 300}"
+  mkdir -p "$OUT/frames"
+  xvfb-run -a "$BLENDER" -b --factory-startup -P "$ROOT/../deadpan-studio/farm_render.py" -- --frames "$FSTART" "$FEND" --out "$OUT"
+  echo "deadpan frames: $(ls "$OUT/frames" | wc -l)"
+  exit 0
+fi
 # EP01 dispatch: marker routes to EP01 Phone Call Test preview (540x960, frames 1-300)
 if [ -f "$ROOT/../.ep01-mode" ]; then
   BLENDER="${BLENDER:-blender}"

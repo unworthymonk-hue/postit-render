@@ -1,0 +1,32 @@
+{
+ "meta": {"title": "Wren vs the Vendor", "set": "street", "monster": "vendor", "fps": 30, "duration": 10.0,
+          "audio": "voice.wav", "plate": null, "seed": 7},
+ "lines": [
+  {"start": 0.4, "end": 2.5, "who": "VENDOR", "text": "Insert. One. *SOUL.*"},
+  {"start": 4.2, "end": 5.6, "who": "WREN", "text": "Do you take *coupons?*"},
+  {"start": 6.1, "end": 7.4, "who": "VENDOR", "text": "*COUPONS?!*"},
+  {"start": 8.2, "end": 9.6, "who": "WREN", "text": "*Two* out of ten."}
+ ],
+ "shots": [
+  {"start": 0.0, "end": 2.7, "camera": "monster_low", "push": 1.14, "beats": [
+    {"t": 0.0, "who": "monster", "do": "sleep"}, {"t": 0.0, "who": "hero", "do": "deadpan"},
+    {"t": 0.25, "who": "monster", "do": "wake"}, {"t": 0.45, "who": "monster", "do": "lean_in"},
+    {"t": 1.5, "who": "monster", "do": "reach"}, {"t": 1.9, "who": "camera", "do": "shake"}]},
+  {"start": 2.7, "end": 4.15, "camera": "hero_close", "push": 1.07, "beats": [
+    {"t": 0.0, "who": "hero", "do": "look_camera"}, {"t": 0.0, "who": "monster", "do": "neutral"},
+    {"t": 0.45, "who": "hero", "do": "blink"}, {"t": 0.75, "who": "hero", "do": "eyes_right"},
+    {"t": 1.0, "who": "hero", "do": "chin_tuck"}]},
+  {"start": 4.15, "end": 6.0, "camera": "two", "push": 1.05, "beats": [
+    {"t": 0.0, "who": "hero", "do": "head_reset"}, {"t": 0.05, "who": "hero", "do": "look_monster"},
+    {"t": 0.1, "who": "hero", "do": "judging"}, {"t": 1.2, "who": "monster", "do": "lean_back"}]},
+  {"start": 6.0, "end": 7.75, "camera": "monster_close", "push": 1.16, "beats": [
+    {"t": 0.0, "who": "monster", "do": "angry"}, {"t": 0.1, "who": "monster", "do": "throw_up"},
+    {"t": 0.1, "who": "camera", "do": "shake"}, {"t": 0.7, "who": "monster", "do": "shake"}]},
+  {"start": 7.75, "end": 9.2, "camera": "hero_medium", "push": 1.08, "beats": [
+    {"t": 0.0, "who": "monster", "do": "arms_rest"}, {"t": 0.0, "who": "hero", "do": "head_reset"},
+    {"t": 0.02, "who": "hero", "do": "look_camera"}, {"t": 0.05, "who": "hero", "do": "deadpan"},
+    {"t": 0.2, "who": "hero", "do": "headlamp_on"}, {"t": 0.45, "who": "hero", "do": "paddle", "value": "2/10"}]},
+  {"start": 9.2, "end": 10.0, "camera": "two", "push": 1.03, "beats": [
+    {"t": 0.0, "who": "monster", "do": "slump"}, {"t": 0.1, "who": "hero", "do": "smug"}]}
+ ]
+}
