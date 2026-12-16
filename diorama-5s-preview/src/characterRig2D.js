@@ -1,388 +1,349 @@
-import * as THREE from 'three';
-import { WorldState, TOTAL_FRAMES, mulberry32, windVector, clamp, lerp, smooth01 } from './worldState.js';
-
-const CW = 1024;            // offscreen canvas size (px)
-const PPM = 400;            // pixels per metre
-const GROUND = 940;         // canvas row of the ground line
-const INK = '#0b0908';
-const L1 = 0.45, L2 = 0.45; // thigh and shin (m)
-const STRIDE = 0.3;
-const STEP_PERIOD = 26;     // frames per gait cycle (about 0.87 s)
-const SKIN = '#c49b78';
-const TUNIC = '#b9a88a';
-const SLEEVE = '#a8967a';
-const CLOAK = '#7a3b2a';
-
-// Rig-space shapes in metres: x forward, y up from the ground, origin at the ground under the keeper.
-const TORSO = [[-0.13, -0.1], [0.14, -0.08], [0.16, 0.22], [0.12, 0.46], [0.06, 0.55], [-0.05, 0.55], [-0.13, 0.46], [-0.15, 0.2]];
-const BELT = [[-0.14, -0.03], [0.15, -0.02], [0.15, 0.03], [-0.14, 0.04]];
-const HAIR = [[-0.11, 0.01], [-0.1, 0.085], [-0.04, 0.125], [0.04, 0.105], [0.075, 0.07], [0.02, 0.078], [-0.03, 0.05], [-0.075, 0.02]];
-const EYE = [[0.03, 0.03], [0.08, 0.036], [0.085, 0.0], [0.035, -0.012]];
-const BEARD = [[-0.1, 0.0], [-0.07, -0.07], [-0.03, -0.115], [0.02, -0.12], [0.07, -0.095], [0.1, -0.05], [0.085, -0.06], [0.05, -0.085], [0.0, -0.085], [-0.04, -0.05], [-0.075, -0.03]];
-const BROW = [[0.0, 0.06], [0.07, 0.05], [0.1, 0.035]];
-const NOSE = [[0.09, 0.025], [0.105, -0.03], [0.08, -0.035]];
-const MOUTH = [[0.04, -0.075], [0.085, -0.07]];
-
-// Keeper's path: walk toward the granary, decelerating to a stop at frame 110.
-export function keeperPath(f) {
-  const p = clamp(f / 110, 0, 1);
-  return { x: -0.9 + 3.3 * (2 * p - p * p), z: lerp(0.25, -0.3, p) };
-}
-export function walkWeight(f) { return clamp((108 - f) / 22, 0, 1); }
-export function gaitPhase(f) { return (f * 2 * Math.PI) / STEP_PERIOD; }
-function footRelX(f, off) {
-  const w = walkWeight(f);
-  return STRIDE * w * Math.sin(gaitPhase(f) + off) + (1 - w) * (off === 0 ? 0.09 : -0.09);
-}
-function footLift(f, off) {
-  return 0.09 * walkWeight(f) * Math.max(0, Math.cos(gaitPhase(f) + off));
-}
-
-const toPx = (p) => [CW / 2 + p[0] * PPM, GROUND - p[1] * PPM];
-
-function traceShape(c, px) {
-  c.beginPath();
-  px.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
-  c.closePath();
-}
-
-function limbQuad(a, b, w1, w2) {
-  const dx = b[0] - a[0], dy = b[1] - a[1];
-  const len = Math.hypot(dx, dy) || 1e-6;
-  const nx = -dy / len, ny = dx / len;
-  return [
-    [a[0] + nx * w1, a[1] + ny * w1],
-    [b[0] + nx * w2, b[1] + ny * w2],
-    [b[0] - nx * w2, b[1] - ny * w2],
-    [a[0] - nx * w1, a[1] - ny * w1],
+import * as T from "three";
+import { canvas } from "./texturesProcedural.js";
+import {
+  YAW,
+  PI,
+  sin,
+  cos,
+  smooth,
+  abs,
+  floorAt,
+  mulberry32,
+  lane,
+} from "./worldState.js";
+const PX = 460,
+  SIZE = 1024,
+  BASE = 928,
+  INK = "#19191b";
+const leather = "#603e2f",
+  rust = "#933e26",
+  linen = "#c2a47b",
+  skin = "#bd815b",
+  dark = "#362825";
+// Canvas coordinates are in ink pixels with the pelvis as parent of both legs and the torso.
+export function joints(state) {
+  const { pose: p, frame: f, t } = state;
+  const settle = smooth(91, 118, f),
+    look = smooth(110, 145, f);
+  const pelvis = 0.831 + 0.032 * p.bounce - 0.017 * settle + 0.004 * sin(t * 3);
+  const lean = 0.075 + 0.047 * settle + 0.019 * p.swing;
+  const pitch = 0.077 - 0.44 * look + 0.02 * sin(t * 2);
+  const neck = [17, -261],
+    head = [12, -23],
+    mouth = [52, -32];
+  const turn = ([x, y], a) => [
+    x * cos(a) - y * sin(a),
+    x * sin(a) + y * cos(a),
   ];
+  let m = turn(mouth, pitch);
+  let [dx, dy] = turn(
+    [neck[0] + head[0] + m[0], neck[1] + head[1] + m[1]],
+    lean,
+  );
+  return {
+    pelvis,
+    lean,
+    pitch,
+    neck,
+    head,
+    mouth: { ...lane(p.root + dx / PX), y: p.origin.y + pelvis - dy / PX },
+  };
 }
-
-function circlePts(c, r, n = 18) {
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    out.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]);
-  }
-  return out;
-}
-
-const footPoly = (a) => [[a[0] - 0.05, a[1] + 0.03], [a[0] + 0.17, a[1] + 0.02], [a[0] + 0.19, a[1] - 0.03], [a[0] - 0.04, a[1] - 0.05]];
-
-// Two-bone IK: hip to ankle, knee bending forward.
-function solveLeg(hip, ankle) {
-  const dx = ankle[0] - hip[0], dy = ankle[1] - hip[1];
-  const d = clamp(Math.hypot(dx, dy), 0.05, L1 + L2 - 0.004);
-  const base = Math.atan2(dx, -dy);
-  const a1 = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
-  const th = base + a1;
-  const knee = [hip[0] + L1 * Math.sin(th), hip[1] - L1 * Math.cos(th)];
-  const foot = [hip[0] + d * Math.sin(base), hip[1] - d * Math.cos(base)];
-  return { knee, ankle: foot };
-}
-
-// Pure function of the frame: joints, cloak chain and mouth position.
-export function computePose(f, terrain) {
-  const kp = keeperPath(f);
-  const w = walkWeight(f);
-  const ph = gaitPhase(f);
-  const groundY = terrain(kp.x, kp.z);
-
-  const hip = [0, 0.9 - 0.025 * w * Math.abs(Math.sin(ph))];
-  const lean = 0.05 + 0.18 * (1 - w) + 0.02 * w * Math.sin(2 * ph); // heavy shoulders when stopped
-  const up = [Math.sin(lean), Math.cos(lean)];
-  const fwd = [Math.cos(lean), -Math.sin(lean)];
-  const chin = smooth01((f - 112) / 26) * 0.35;
-  const facing = [Math.cos(chin), Math.sin(chin)];
-  const headUp = [-Math.sin(chin), Math.cos(chin)];
-
-  // Legs: feet follow the terrain under each foot; lift during swing
-  const legs = [0, Math.PI].map((off) => {
-    const fx = footRelX(f, off);
-    const fy = terrain(kp.x + fx, kp.z) - groundY + footLift(f, off) + 0.07;
-    return solveLeg(hip, [fx, fy]);
+export function createKeeper() {
+  let sheet = canvas(SIZE),
+    c = sheet.getContext("2d"),
+    tex = new T.CanvasTexture(sheet);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const mat = new T.MeshStandardMaterial({
+    map: tex,
+    alphaTest: 0.43,
+    side: T.DoubleSide,
+    roughness: 1,
   });
-
-  const shoulder = [hip[0] + 0.5 * up[0], hip[1] + 0.5 * up[1]];
-  const arms = [0, Math.PI].map((off) => {
-    const ua = 0.12 - 0.42 * w * Math.sin(ph + off);
-    const fa = ua + 0.22;
-    const elbow = [shoulder[0] + 0.28 * Math.sin(ua), shoulder[1] - 0.28 * Math.cos(ua)];
-    const hand = [elbow[0] + 0.25 * Math.sin(fa), elbow[1] - 0.25 * Math.cos(fa)];
-    return { shoulder, elbow, hand };
+  const mesh = new T.Mesh(
+    new T.PlaneGeometry(SIZE / PX, SIZE / PX).translate(
+      0,
+      (BASE - SIZE / 2) / PX,
+      0,
+    ),
+    mat,
+  );
+  mesh.customDepthMaterial = new T.MeshDepthMaterial({
+    depthPacking: T.RGBADepthPacking,
+    map: tex,
+    alphaTest: 0.43,
+    side: T.DoubleSide,
   });
-
-  const neckBase = [hip[0] + 0.56 * up[0], hip[1] + 0.56 * up[1]];
-  const headC = [neckBase[0] + 0.12 * headUp[0], neckBase[1] + 0.12 * headUp[1]];
-
-  // Multi-segment cloak: each segment lags the one above, driven by the shared wind
-  const wind = windVector(f)[0];
-  let cur = [hip[0] - 0.12 * fwd[0] + 0.5 * up[0], hip[1] - 0.12 * fwd[1] + 0.5 * up[1]];
-  const pts = [cur];
-  const angs = [];
-  for (let i = 0; i < 4; i++) {
-    const a = -0.22 + (wind - 0.8) * 0.13 * (i + 1) + 0.03 * Math.sin(f * 0.17 + i * 1.3);
-    angs.push(a);
-    cur = [cur[0] + 0.22 * Math.sin(a), cur[1] - 0.22 * Math.cos(a)];
-    pts.push(cur);
+  mesh.castShadow = true;
+  mesh.rotation.y = YAW;
+  let tile = canvas(128),
+    tc = tile.getContext("2d"),
+    r = mulberry32(536);
+  for (let j = 0; j < 6000; j++) {
+    tc.fillStyle = r() < 0.5 ? "#160e0930" : "#f0dcba32";
+    tc.fillRect(r() * 128, r() * 128, 1 + r(), 1 + r());
   }
-  const left = pts.map((p, i) => {
-    const a = angs[Math.min(i, angs.length - 1)], hw = 0.05 + 0.025 * i;
-    return [p[0] + hw * Math.cos(a), p[1] + hw * Math.sin(a)];
-  });
-  const right = pts.map((p, i) => {
-    const a = angs[Math.min(i, angs.length - 1)], hw = 0.05 + 0.025 * i;
-    return [p[0] - hw * Math.cos(a), p[1] - hw * Math.sin(a)];
-  }).reverse();
-  const cloak = left.concat(right);
-
-  const mouthRig = [headC[0] + 0.09 * facing[0] - 0.02 * headUp[0], headC[1] + 0.09 * facing[1] - 0.02 * headUp[1]];
-  const mouthWorld = [kp.x + mouthRig[0], groundY + mouthRig[1], kp.z + 0.03];
-
-  return { kp, groundY, hip, up, fwd, facing, headUp, headC, neckBase, legs, arms, cloak, mouthWorld };
-}
-
-// Foot-plant (heel strike) and exhale events, precomputed so scrubbing is repeatable.
-export function buildStepEvents(terrain) {
-  const events = [];
-  for (let f = 1; f < TOTAL_FRAMES; f++) {
-    for (const off of [0, Math.PI]) {
-      const prev = Math.cos(gaitPhase(f - 1) + off);
-      const cur = Math.cos(gaitPhase(f) + off);
-      if (prev > 0 && cur <= 0 && walkWeight(f) > 0.5) {
-        const kp = keeperPath(f);
-        const x = kp.x + footRelX(f, off);
-        events.push({ type: 'footstep', frame: f, pos: [x, terrain(x, kp.z), kp.z] });
-      }
-    }
-    if (f > 110 && (f - 110) % 12 === 0) {
-      events.push({ type: 'exhale', frame: f, pos: computePose(f, terrain).mouthWorld });
-    }
-  }
-  return events;
-}
-
-export class Keeper2D {
-  constructor(scene, world) {
-    this.getTerrainHeight = world.getTerrainHeight;
-
-    // 2D puppet on an offscreen canvas, shown on an alpha-tested billboard
-    this.canvas = document.createElement('canvas');
-    this.canvas.width = this.canvas.height = CW;
-    this.ctx = this.canvas.getContext('2d');
-    this.tex = new THREE.CanvasTexture(this.canvas);
-    this.tex.colorSpace = THREE.SRGBColorSpace;
-    this.plane = new THREE.Mesh(
-      new THREE.PlaneGeometry(CW / PPM, CW / PPM),
-      new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide })
-    );
-    this.plane.position.y = (GROUND - CW / 2) / PPM; // canvas centre height above ground
-    this.group = new THREE.Group();
-    this.group.add(this.plane);
-    scene.add(this.group);
-
-    // Long ground shadow: the same silhouette sheared along the sun direction
-    this.shadowCanvas = document.createElement('canvas');
-    this.shadowCanvas.width = this.shadowCanvas.height = 512;
-    this.sctx = this.shadowCanvas.getContext('2d');
-    this.shadowTex = new THREE.CanvasTexture(this.shadowCanvas);
-    this.shadowTex.colorSpace = THREE.SRGBColorSpace;
-    this.shadowGeo = new THREE.PlaneGeometry(CW / PPM, CW / PPM, 1, 1);
-    this.shadow = new THREE.Mesh(
-      this.shadowGeo,
-      new THREE.MeshBasicMaterial({ map: this.shadowTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
-    );
-    this.shadow.frustumCulled = false;
-    scene.add(this.shadow);
-    const s = WorldState.sun.dir;
-    this.kx = -s[0] / s[1];
-    this.kz = -s[2] / s[1];
-
-    // Seeded paper grain (identical every frame)
-    const pc = document.createElement('canvas');
-    pc.width = pc.height = 256;
-    const pctx = pc.getContext('2d');
-    const img = pctx.createImageData(256, 256);
-    const rnd = mulberry32(77);
-    for (let i = 0; i < 256 * 256; i++) img.data[i * 4 + 3] = (rnd() * 0.22 * 255) | 0;
-    pctx.putImageData(img, 0, 0);
-    this.grain = this.ctx.createPattern(pc, 'repeat');
-
-    this.L = [0, 1];
-    this.rim = '#e6c58f';
-  }
-
-  update(f) {
-    const pose = computePose(f, this.getTerrainHeight);
-    this.group.position.set(pose.kp.x, pose.groundY, pose.kp.z);
-    this.drawFigure(pose);
-    this.tex.needsUpdate = true;
-    this.updateShadow(pose);
-  }
-
-  // Unit vector (canvas space) toward the dominant light: the 3D sun, plus the hearth when it is lit.
-  lightVector(pose) {
-    const s = WorldState.sun.dir;
-    let lx = s[0], ly = -s[1];
-    const h = WorldState.hearth;
-    if (h.intensity > 0) {
-      const dx = h.pos[0] - pose.kp.x;
-      const dy = h.pos[1] - (pose.groundY + 0.9);
-      const dd = Math.hypot(dx, dy) || 1;
-      const w = Math.min(1.2, h.intensity / 4) / (1 + dd);
-      lx += (dx / dd) * w;
-      ly += (-dy / dd) * w;
-    }
-    const n = Math.hypot(lx, ly) || 1;
-    return [lx / n, ly / n];
-  }
-
-  rimColor() {
-    const s = WorldState.sun.color;
-    const k = Math.min(1, WorldState.hearth.intensity / 4);
-    const r = Math.min(255, (s[0] * (1 - k) + k) * 255);
-    const g = Math.min(255, (s[1] * (1 - k) + 0.6 * k) * 255);
-    const b = Math.min(255, (s[2] * (1 - k) + 0.25 * k) * 255);
-    return `rgb(${r | 0},${g | 0},${b | 0})`;
-  }
-
-  // Crosshatch: dense on the side away from the light, clear on the lit side.
-  hatch(px, amount) {
-    const c = this.ctx;
-    const L = this.L;
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const [x, y] of px) {
-      x0 = Math.min(x0, x); y0 = Math.min(y0, y);
-      x1 = Math.max(x1, x); y1 = Math.max(y1, y);
-    }
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    const R = Math.max(x1 - x0, y1 - y0) / 2;
-    const g = c.createLinearGradient(cx + L[0] * R, cy + L[1] * R, cx - L[0] * R, cy - L[1] * R);
-    g.addColorStop(0, 'rgba(11,9,8,0)');
-    g.addColorStop(0.45, `rgba(11,9,8,${(0.06 * amount).toFixed(3)})`);
-    g.addColorStop(1, `rgba(11,9,8,${Math.min(1, 0.85 * amount).toFixed(3)})`);
+  const paper = c.createPattern(tile, "repeat");
+  let light, hatch;
+  function bone(x, y, a, draw) {
     c.save();
-    traceShape(c, px);
-    c.clip();
-    c.strokeStyle = g;
-    c.lineWidth = 2;
-    const hgt = y1 - y0 + 2;
-    c.beginPath();
-    for (let x = x0 - hgt; x < x1 + 2; x += 8) { c.moveTo(x, y0); c.lineTo(x + hgt, y1); }
-    if (amount > 0.5) {
-      for (let x = x0; x < x1 + hgt; x += 8) { c.moveTo(x, y0); c.lineTo(x - hgt, y1); }
+    c.translate(x, y);
+    c.rotate(a);
+    draw();
+    c.restore();
+  }
+  function path(d, fill, stroke = INK, width = 5) {
+    let p = new Path2D(d);
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill(p);
     }
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = width;
+      c.stroke(p);
+    }
+    return p;
+  }
+  function line(d, color = INK, w = 3) {
+    path(d, null, color, w);
+  }
+  function hatchFill(d, x, y, w, h) {
+    let shape = new Path2D(d);
+    c.save();
+    c.clip(shape);
+    c.beginPath();
+    for (let j = 0; j < w + h; j += hatch) {
+      c.moveTo(x + j, y);
+      c.lineTo(x + j - h, y + h);
+    }
+    for (let j = 0; j < h; j += hatch * 2) {
+      c.moveTo(x, y + j);
+      c.lineTo(x + w, y + j + w * 0.55);
+    }
+    c.strokeStyle = "#191417bf";
+    c.lineWidth = 1.65;
     c.stroke();
     c.restore();
   }
-
-  // Draws one ink-outlined part. A lit-colour sliver shows on the light-facing edge.
-  part(pts, fill, { hatch = 0.6, lw = 7 } = {}) {
-    const c = this.ctx;
-    const px = pts.map(toPx);
-    const L = this.L;
-    traceShape(c, px.map((p) => [p[0] + L[0] * 6, p[1] + L[1] * 6]));
-    c.fillStyle = this.rim;
-    c.fill();
-    traceShape(c, px);
-    c.fillStyle = fill;
-    c.fill();
-    if (hatch > 0) this.hatch(px, hatch);
-    traceShape(c, px);
-    c.strokeStyle = INK;
-    c.lineWidth = lw;
-    c.stroke();
+  function leg(foot, far, p, pelvis) {
+    let heel = (foot.s - p.root) * PX,
+      sole = (pelvis + p.origin.y - foot.y) * PX;
+    let slope = -Math.atan2(floorAt(foot.s + 0.206) - floorAt(foot.s), 0.206);
+    let ax = heel + 21,
+      ay = sole - 36,
+      dx = ax,
+      dy = ay;
+    let bend = Math.sqrt(Math.max(0, 192 ** 2 - (dx * dx + dy * dy) / 4)),
+      len = Math.hypot(dx, dy);
+    let kx = dx * 0.5 + (dy * bend) / len,
+      ky = dy * 0.5 - (dx * bend) / len;
+    let a = -Math.atan2(kx, ky),
+      b = -Math.atan2(ax - kx, ay - ky);
+    // Two-link inverse kinematics. The ankle is the end of the shin, never a free offset.
+    bone(0, 0, a, () => {
+      path(
+        "M-42 -8 L43 -4 32 72 25 125 31 164 20 197 -9 210 -33 185 -28 154 -40 79Z",
+        far ? dark : "#705443",
+      );
+      path("M-31 78 L9 174 -15 155 14 190 -25 174Z", INK, null);
+      bone(0, Math.hypot(kx, ky), b - a, () => {
+        let l = Math.hypot(ax - kx, ay - ky);
+        path(
+          "M-24 -10 L23 -10 18 23 24 39 16 65 12 162 18 195 -18 195 -21 134 -33 57 -23 24Z",
+          far ? "#3b302a" : "#745136",
+        );
+        for (let i = 0; i < 6; i++) {
+          let y = 43 + i * 20;
+          line(
+            "M" + (-29 + i * 2) + " " + y + " l" + (49 - i * 3) + " 15",
+            far ? INK : "#30221f",
+            6,
+          );
+          if (!far) line("M-17 " + (y + 6) + " l28 8", "#b78954", 2);
+        }
+        bone(0, l, -b, () =>
+          bone(-21, 36, slope, () => {
+            path(
+              "M1 -2 L-1 -27 5 -52 37 -50 43 -29 60 -20 91 -12 96 -4 88 -2Z",
+              far ? INK : leather,
+              INK,
+              4,
+            );
+            line("M4 -5 L90 -5", INK, 6);
+            if (!far) line("M41 -29 L62 -18 87 -13", light, 3);
+          }),
+        );
+      });
+    });
   }
-
-  stroke(pts, lw, color = INK) {
-    const c = this.ctx;
-    c.beginPath();
-    pts.map(toPx).forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
-    c.strokeStyle = color;
-    c.lineWidth = lw;
-    c.stroke();
+  function arm(near, swing) {
+    let a = (near ? 1 : -1) * swing * 0.43 + 0.12;
+    bone(near ? -24 : 28, -205, a, () => {
+      path(
+        "M-26 -11 Q0 -39 28 -10 L32 33 23 101 29 127 16 149 -23 145 -34 114 -27 79Z",
+        near ? linen : dark,
+      );
+      path("M-26 0 L-11 31 -17 99 17 115 -19 110 6 134 -28 114Z", dark, null);
+      bone(0, 132, -0.36 - 0.15 * abs(swing), () => {
+        path(
+          "M-21 -7 L19 -4 26 14 14 98 17 112 -17 116 -24 56Z",
+          near ? "#987656" : dark,
+        );
+        line("M-22 20 L21 13 M-21 28 L20 22 M-17 93 L15 87", INK, 5);
+        bone(0, 109, 0.14, () => {
+          path(
+            "M-14 0 L15 -1 23 22 17 42 7 51 -10 46 -17 25Z",
+            near ? skin : dark,
+          );
+          line("M19 15 L4 24 1 39 M-8 29 L-4 44", INK, 3);
+        });
+      });
+    });
   }
-
-  limbs(hip, leg, fill) {
-    this.part(limbQuad(hip, leg.knee, 0.085, 0.07), fill, { hatch: 0.6 });
-    this.part(limbQuad(leg.knee, leg.ankle, 0.065, 0.045), fill, { hatch: 0.6 });
-    this.part(footPoly(leg.ankle), '#1f1a15', { hatch: 0.2, lw: 6 });
+  function head() {
+    path(
+      "M-31 -77 L-4 -98 34 -89 51 -70 49 -56 64 -40 51 -36 55 -25 47 -5 26 8 -11 0 -31 -33Z",
+      skin,
+    );
+    path(
+      "M-44 -31 L-55 -67 -40 -98 -19 -113 11 -109 28 -116 57 -88 65 -73 36 -81 21 -67 14 -39 -4 -34 -17 -13 -35 -5 -31 -25Z",
+      dark,
+    );
+    line(
+      "M-41 -81 L-20 -103 4 -100 M-34 -58 L-30 -81 -4 -96 M10 -97 L43 -85",
+      "#80513a",
+      3,
+    );
+    path("M10 -62 L27 -69 51 -59 42 -49 24 -47Z", INK, null);
+    line("M31 -57 L44 -56", "#e0d1aa", 3);
+    line("M42 -57 L42 -53", INK, 3);
+    path(
+      "M-3 -48 L12 -52 18 -31 32 -26 41 -34 53 -34 48 -27 32 -24 53 -23 50 0 41 15 26 26 19 17 13 23 -10 2 -14 -25Z",
+      dark,
+      INK,
+      4,
+    );
+    line("M0 -35 L6 -10 M14 -17 L26 11 M31 -14 L34 8 M42 -14 L40 0", INK, 3);
+    path("M-7 -50 Q-25 -65 -24 -42 Q-23 -27 -9 -28", "#a8694b", INK, 3);
+    line("M-17 -45 L-9 -41 -13 -36", INK, 2.6);
+    hatchFill("M-24 -70 L17 -65 22 -28 12 -12 -27 -26Z", -27, -70, 51, 60);
+    line("M46 -73 L47 -61 M49 -54 L60 -41 51 -40 M50 -33 L53 -30", light, 4);
   }
-
-  arm(a, fill) {
-    this.part(limbQuad(a.shoulder, a.elbow, 0.05, 0.04), fill, { hatch: 0.5 });
-    this.part(limbQuad(a.elbow, a.hand, 0.04, 0.03), fill, { hatch: 0.5 });
-    const h = a.hand;
-    this.part([[h[0] - 0.03, h[1] - 0.03], [h[0] + 0.03, h[1] - 0.03], [h[0] + 0.03, h[1] + 0.03], [h[0] - 0.03, h[1] + 0.03]], SKIN, { hatch: 0.3, lw: 5 });
+  function redraw(s, world) {
+    let { pose: p, t, frame: f, sun } = s,
+      j = joints(s);
+    let strength =
+      Math.min(1, 0.24 + 0.18 * sun.power) * sin((sun.angle * PI) / 180);
+    light =
+      sun.color +
+      Math.round(255 * strength)
+        .toString(16)
+        .padStart(2, "0");
+    hatch = 4.2 + strength * 3.8;
+    c.clearRect(0, 0, SIZE, SIZE);
+    c.lineJoin = "round";
+    c.lineCap = "round";
+    bone(SIZE / 2, BASE - j.pelvis * PX, 0, () => {
+      leg(p.feet[1], true, p, j.pelvis);
+      leg(p.feet[0], false, p, j.pelvis);
+      bone(0, 0, j.lean, () => {
+        arm(false, p.swing);
+        // Delayed wind samples give each cloth segment a different phase, even on a seek.
+        let tail = [[-32, -232]],
+          x = -32,
+          y = -232;
+        for (let k = 0; k < 6; k++) {
+          let w = world.windVector(f - 2 * k),
+            a =
+              0.27 +
+              0.48 * p.walk -
+              0.072 * k +
+              0.21 * sin(3 * t - k * 0.88) -
+              w.x * 0.62;
+          x -= sin(a) * 69;
+          y += cos(a) * 69;
+          tail.push([x, y]);
+        }
+        let edge = tail.map((q) => q.join(" ")).join(" L");
+        path(
+          "M" + edge + " l28 -8 11 12 33 -17 14 7 40 -31 L5 -44 L35 -225Z",
+          rust,
+        );
+        path("M" + edge + " l29 -15 17 7 L-64 -107 -80 -70Z", "#4c2922", null);
+        line(
+          "M-43 -201 L" +
+            tail[4].join(" ") +
+            " M-55 -151 L" +
+            (x + 63) +
+            " " +
+            (y - 36),
+          INK,
+          4,
+        );
+        line(
+          "M" + (x + 6) + " " + (y - 9) + " l26 -8 13 9 34 -16",
+          "#e29a56",
+          3,
+        );
+        path(
+          "M-50 -211 L0 -238 46 -218 62 -146 51 -75 71 -7 91 89 39 104 27 80 21 110 -85 93 -74 47 -58 -69Z",
+          linen,
+        );
+        path(
+          "M-49 -190 L-18 -180 7 -84 -15 -69 -12 1 -50 83 -83 90 -57 -62Z",
+          "#674634",
+          null,
+        );
+        hatchFill(
+          "M-50 -198 L0 -160 23 -56 -27 93 -81 81Z",
+          -82,
+          -200,
+          112,
+          300,
+        );
+        line("M54 -145 L49 -80 M65 -18 L85 85", light, 5);
+        line("M-71 79 L12 94 M45 92 L81 80", leather, 6);
+        path("M-64 -55 L57 -64 62 -35 -62 -23Z", leather);
+        path("M20 -59 L51 -62 54 -38 23 -36Z", "#b58a56", INK, 4);
+        // The cord and key swing about the belt buckle.
+        bone(43, -39, 0.25 * sin(6.1 * t) * p.walk + 0.054 * sin(t * 3), () => {
+          line("M0 0 Q16 20 1 37", INK, 5);
+          let d =
+            "M0 54 L0 94 14 94 14 85 8 85 M0 54 C-19 52 -12 32 0 34 C16 32 16 53 0 54";
+          line(d, INK, 10);
+          line(d, "#aaa79b", 4);
+        });
+        arm(true, p.swing);
+        bone(...j.neck, 0, () => {
+          path("M-33 -39 L26 -27 21 32 -25 32Z", skin);
+          bone(...j.head, j.pitch, head);
+        });
+        path(
+          "M-62 -239 L-29 -260 15 -252 54 -261 67 -228 48 -195 -39 -157 -89 -174Z",
+          rust,
+        );
+        path(
+          "M-70 -230 L-24 -215 54 -237 0 -206 -66 -201 -30 -186 -80 -179Z",
+          "#51241d",
+          null,
+        );
+        line("M-51 -239 L10 -227 53 -246 M-65 -188 L14 -198", INK, 4);
+        line("M51 -254 L62 -229 47 -201 13 -186", light, 6);
+        path("M-14 -193 l14 -15 14 15 -14 14Z", "#b78b52", INK, 4);
+      });
+    });
+    c.globalCompositeOperation = "source-atop";
+    c.fillStyle = paper;
+    c.fillRect(0, 0, SIZE, SIZE);
+    c.globalCompositeOperation = "source-over";
+    tex.needsUpdate = true;
+    mesh.position.copy(p.origin);
+    // Painted shading supplies the diffuse component lost on an edge-lit plane.
+    mat.emissiveMap = tex;
+    mat.emissive.set(sun.color);
+    mat.emissiveIntensity = 0.15 + 0.04 * sun.power;
   }
-
-  drawFigure(pose) {
-    const c = this.ctx;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, CW, CW);
-    this.L = this.lightVector(pose);
-    this.rim = this.rimColor();
-    const { hip, up, fwd, headC, facing, headUp, neckBase, legs, arms, cloak } = pose;
-    const T = (u, v) => [hip[0] + fwd[0] * u + up[0] * v, hip[1] + fwd[1] * u + up[1] * v];
-    const H = (u, v) => [headC[0] + facing[0] * u + headUp[0] * v, headC[1] + facing[1] * u + headUp[1] * v];
-    const mapH = (arr) => arr.map(([u, v]) => H(u, v));
-
-    // Far limbs first (darker, behind the body)
-    this.limbs(hip, legs[1], '#3a2f24');
-    this.arm(arms[1], '#7d6f58');
-
-    // Cloak, tunic, belt
-    this.part(cloak, CLOAK, { hatch: 0.7 });
-    this.part(TORSO.map(([u, v]) => T(u, v)), TUNIC, { hatch: 0.55 });
-    this.part(BELT.map(([u, v]) => T(u, v)), '#2a1f17', { hatch: 0.2, lw: 5 });
-
-    // Near limbs
-    this.limbs(hip, legs[0], '#4a3d2e');
-    this.arm(arms[0], SLEEVE);
-
-    // Iron key on a leather cord
-    this.stroke([T(0.05, 0.56), T(0.1, 0.36), T(0.13, 0.3)], 4, '#4a2f1d');
-    const keyPts = [[0.012, 0.025], [-0.012, 0.025], [-0.012, -0.025], [0.012, -0.025]].map(([du, dv]) => T(0.13 + du, 0.22 + dv));
-    this.part(keyPts, '#6b6b70', { hatch: 0.3, lw: 4 });
-
-    // Neck and head
-    this.part(limbQuad(neckBase, headC, 0.05, 0.045), SKIN, { hatch: 0.4, lw: 6 });
-    this.part(circlePts(headC, 0.11), SKIN, { hatch: 0.5 });
-    this.part(mapH(HAIR), '#2a221a', { hatch: 0.6, lw: 5 });
-    this.part(mapH(BEARD), '#2d261e', { hatch: 0.5, lw: 5 });
-    this.part(mapH(EYE), '#1b1511', { hatch: 0, lw: 3 });
-    this.stroke(mapH(BROW), 6);
-    this.stroke(mapH(NOSE), 4);
-    this.stroke(mapH(MOUTH), 4);
-
-    // Paper grain over the figure only
-    c.save();
-    c.globalCompositeOperation = 'source-atop';
-    c.fillStyle = this.grain;
-    c.fillRect(0, 0, CW, CW);
-    c.restore();
-  }
-
-  // Ground shadow: sheared silhouette. Height h projects to a ground offset of (kx*h, kz*h).
-  updateShadow(pose) {
-    const sc = this.sctx;
-    sc.clearRect(0, 0, 512, 512);
-    sc.drawImage(this.canvas, 0, 0, 512, 512);
-    sc.globalCompositeOperation = 'source-in';
-    sc.fillStyle = 'rgba(12,9,7,0.55)';
-    sc.fillRect(0, 0, 512, 512);
-    sc.globalCompositeOperation = 'source-over';
-    this.shadowTex.needsUpdate = true;
-
-    const pos = this.shadowGeo.attributes.position;
-    const uv = this.shadowGeo.attributes.uv;
-    for (let i = 0; i < pos.count; i++) {
-      const u = uv.getX(i), v = uv.getY(i);
-      const h = Math.max(0, (GROUND - (1 - v) * CW) / PPM);
-      const wx = pose.kp.x + (u - 0.5) * (CW / PPM) + this.kx * h;
-      const wz = pose.kp.z + this.kz * h;
-      pos.setXYZ(i, wx, this.getTerrainHeight(wx, wz) + 0.012, wz);
-    }
-    pos.needsUpdate = true;
-  }
+  return { mesh, redraw };
 }

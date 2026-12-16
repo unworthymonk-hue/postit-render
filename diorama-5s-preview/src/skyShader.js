@@ -1,84 +1,76 @@
-import * as THREE from 'three';
-import { WorldState } from './worldState.js';
-
-const VERT = `
-varying vec3 vDir;
-void main() {
-  vDir = position;
-  vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  gl_Position = p.xyww; // pin the dome to the far plane
-}`;
-
-const FRAG = `
-uniform vec3 uSunDir;
-uniform vec3 uHorizon;
-uniform vec3 uZenith;
-uniform vec3 uSunColor;
-uniform float uSunIntensity;
-uniform float uAsh;
-uniform float uTime;
-uniform vec2 uDrift;
-varying vec3 vDir;
-
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  float a = hash(i);
-  float b = hash(i + vec2(1.0, 0.0));
-  float c = hash(i + vec2(0.0, 1.0));
-  float d = hash(i + vec2(1.0, 1.0));
-  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
-float fbm(vec2 p) {
-  float s = 0.0;
-  float a = 0.5;
-  for (int i = 0; i < 5; i++) {
-    s += a * noise(p);
-    p *= 2.02;
-    a *= 0.5;
-  }
-  return s;
-}
-
-void main() {
-  vec3 d = normalize(vDir);
-  float up = clamp(d.y, 0.0, 1.0);
-  vec3 col = mix(uHorizon, uZenith, pow(up, 0.6));
-
-  // Drifting ash veil: scrolls with the same wind as the particles.
-  vec2 q = d.xz / max(d.y + 0.15, 0.05) * 1.6 + uDrift + vec2(uTime * 0.02, 0.0);
-  float veil = fbm(q);
-  float ashMask = smoothstep(0.35, 0.8, veil) * uAsh * (1.0 - 0.5 * up);
-  col = mix(col, col * 0.7 + vec3(0.12), ashMask);
-
-  // Off-axis dimming sun disc with a soft glow.
-  float sd = max(dot(d, normalize(uSunDir)), 0.0);
-  col += uSunColor * uSunIntensity * (pow(sd, 900.0) * 3.0 + pow(sd, 24.0) * 0.18);
-  gl_FragColor = vec4(col, 1.0);
-}`;
-
-export function createSky() {
-  const uniforms = {
-    uSunDir: { value: new THREE.Vector3(...WorldState.sun.dir) },
-    uHorizon: { value: new THREE.Color(0.36, 0.37, 0.4) },
-    uZenith: { value: new THREE.Color(0.14, 0.16, 0.21) },
-    uSunColor: { value: new THREE.Color(0.8, 0.85, 0.95) },
-    uSunIntensity: { value: 0.85 },
-    uAsh: { value: 0.85 },
-    uTime: { value: 0 },
-    uDrift: { value: new THREE.Vector2() },
+import * as T from "three";
+export function skyDome(scene) {
+  const u = {
+    clock: { value: 0 },
+    haze: { value: new T.Color() },
+    zenith: { value: new T.Color() },
+    tint: { value: new T.Color() },
+    disc: { value: 1 },
+    wind: { value: 0 },
   };
-  const material = new THREE.ShaderMaterial({
-    uniforms,
-    vertexShader: VERT,
-    fragmentShader: FRAG,
-    side: THREE.BackSide,
-    depthWrite: false,
-  });
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(180, 48, 24), material);
-  mesh.renderOrder = -10;
-  mesh.frustumCulled = false;
-  return { mesh, uniforms };
+  const dome = new T.Mesh(
+    new T.SphereGeometry(107, 48, 24),
+    new T.ShaderMaterial({
+      uniforms: u,
+      side: T.BackSide,
+      depthWrite: false,
+      vertexShader: `varying vec3 ray;
+ void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `varying vec3 ray;
+ uniform vec3 haze,zenith,tint;
+ uniform float clock,disc,wind;
+ float hash(vec2 v){return fract(sin(dot(v,vec2(43.73,12.17)))*43241.32);}
+ float noise(vec2 p){
+ vec2 i=floor(p),b=fract(p);b=b*b*(3.-2.*b);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),b.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),b.x),b.y);}
+ void main(){
+ vec3 d=normalize(ray);vec2 p=vec2(atan(d.x,-d.z)*3.2,d.y*14.)+vec2(clock*.024-wind*.025,.0);
+ float clouds=0.,a=.53;
+ for(int j=0;j<5;j++){clouds+=a*noise(p);p=p*2.13+vec2(1.9,3.);a*=.5;}
+ vec3 sky=mix(haze*1.35,zenith,smoothstep(-.05,.54,d.y))*(.62+.74*clouds);
+ float dist=length(d-normalize(vec3(.012,.176,-1.)));
+ sky+=tint*disc*(.31*exp(-dist*10.)+1.45*(1.-smoothstep(.016,.020,dist)))*(.71+.38*clouds);
+ gl_FragColor=vec4(sky,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`,
+    }),
+  );
+  dome.renderOrder = -10;
+  scene.add(dome);
+  return (s, camera) => {
+    dome.position.copy(camera.position);
+    u.clock.value = s.t;
+    u.wind.value = s.wind.x;
+    u.haze.value.set(s.p.haze);
+    u.zenith.value.set(s.p.sky);
+    u.tint.value.set(s.sun.color);
+    u.disc.value = s.p.disc * (1 - s.fade * s.p.dim);
+  };
+}
+export function finishPass() {
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
+  const tick = { value: 0 };
+  scene.add(
+    new T.Mesh(
+      new T.PlaneGeometry(2, 2),
+      new T.ShaderMaterial({
+        depthTest: false,
+        depthWrite: false,
+        transparent: true,
+        uniforms: { tick },
+        vertexShader: "void main(){gl_Position=vec4(position.xy,0.,1.);}",
+        fragmentShader: `uniform float tick;
+  void main(){vec2 uv=gl_FragCoord.xy/vec2(1920.,1080.)-.5;
+  float n=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))+tick*.017));
+  float v=.44*dot(uv,uv);
+  gl_FragColor=vec4(vec3(.013,.012,.017)+vec3(.021*n/(v+.024)),v+.024);}`,
+      }),
+    ),
+  );
+  return (r, f) => {
+    tick.value = f;
+    r.render(scene, camera);
+  };
 }

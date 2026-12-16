@@ -1,35 +1,150 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>536 AD Diorama - 5s Preview</title>
-  <style>
-    html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 14px system-ui, sans-serif; overflow: hidden; }
-    #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
-    #stage canvas { width: min(100vw, calc(100vh * 16 / 9)); height: auto; display: block; }
-    #ui { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px; background: rgba(0,0,0,0.6); display: flex; gap: 10px; align-items: center; }
-    #ui input[type=range] { flex: 1; }
-    body.render #ui { display: none; }
-    button, select { background: #222; color: #eee; border: 1px solid #444; padding: 6px 10px; border-radius: 4px; }
-    #frameLabel { font-variant-numeric: tabular-nums; min-width: 150px; }
-  </style>
-</head>
-<body>
-  <div id="stage"></div>
-  <div id="ui">
-    <button id="playBtn">Play</button>
-    <input id="scrub" type="range" min="0" max="149" value="0" />
-    <span id="frameLabel">0 / 149</span>
-    <select id="weather">
-      <option>CLEAR_SPRING</option>
-      <option selected>ASH_VEIL</option>
-      <option>FREEZING_DRIZZLE</option>
-      <option>HEAVY_SNOW</option>
-      <option>INTERIOR_HEARTH</option>
-      <option>SUN_RETURN</option>
-    </select>
-  </div>
-  <script type="module" src="/src/main.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>536 AD · The Keeper</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        background: #101315;
+        color: #e3ded1;
+        font:
+          14px system-ui,
+          sans-serif;
+        --gold: #e5b57b;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+      }
+      main {
+        width: min(96vw, calc((100dvh - 150px) * 16 / 9), 1920px);
+      }
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      header {
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      h1 {
+        margin: 0;
+        font:
+          normal 21px Georgia,
+          serif;
+        letter-spacing: 0.04em;
+      }
+      small {
+        color: var(--gold);
+        font: 12px system-ui;
+        letter-spacing: 0.13em;
+        margin-right: 12px;
+      }
+      canvas {
+        width: 100%;
+        height: auto;
+        display: block;
+        aspect-ratio: 16/9;
+        background: #171c20;
+      }
+      footer {
+        padding: 16px 0;
+      }
+      button,
+      select {
+        padding: 0.63rem 0.94rem;
+        border: 1px solid #4e5355;
+        background: #1d2226;
+        border-radius: 5px;
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        background: var(--gold);
+        color: #211911;
+        min-width: 80px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      input {
+        accent-color: var(--gold);
+        flex: 1;
+        min-width: 50px;
+      }
+      output {
+        font: 14px monospace;
+        white-space: nowrap;
+      }
+      #status {
+        font-size: 12px;
+        color: #b2b4b6;
+      }
+      .capture main {
+        width: 100vw;
+      }
+      .capture header,
+      .capture footer,
+      .capture #status {
+        display: none;
+      }
+      .capture body {
+        display: block;
+      }
+      @media (max-width: 580px) {
+        main {
+          width: 96vw;
+        }
+        h1 {
+          font-size: 16px;
+        }
+        small {
+          display: none;
+        }
+        footer {
+          gap: 8px;
+        }
+        select {
+          max-width: 48vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1><small>536 AD</small>The Keeper</h1>
+        <select id="weather" aria-label="Weather preset"></select>
+      </header>
+      <canvas
+        id="stage"
+        width="1920"
+        height="1080"
+        aria-label="The Keeper approaches a stone granary"
+      ></canvas>
+      <footer>
+        <button id="play" type="button">Play</button
+        ><input
+          id="seek"
+          aria-label="Shot frame"
+          type="range"
+          min="0"
+          max="149"
+          step="1"
+          value="0"
+        /><output id="count">000 / 149</output>
+      </footer>
+      <div id="status" role="status">Preparing the village…</div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>

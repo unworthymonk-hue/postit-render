@@ -1,151 +1,271 @@
-import * as THREE from 'three';
-import { WorldState, FPS, mulberry32, windDisplacement } from './worldState.js';
-
-// Weather presets. Each one sets sun, fog, sky, particles and the hearth light.
+import * as T from "three";
+import {
+  strikes,
+  mulberry32,
+  lane,
+  floorAt,
+  sin,
+  cos,
+  PI,
+  smooth,
+  FPS,
+  YAW,
+} from "./worldState.js";
+import { joints } from "./characterRig2D.js";
+function preset(
+  haze,
+  sky,
+  sun,
+  key,
+  fill,
+  fog,
+  rough,
+  wind,
+  disc,
+  dim,
+  fall,
+  size,
+  color,
+  amount,
+  breath,
+) {
+  return {
+    haze,
+    sky,
+    sun,
+    key,
+    fill,
+    fog,
+    rough,
+    wind,
+    disc,
+    dim,
+    fall,
+    size,
+    color,
+    amount,
+    breath,
+  };
+}
 export const PRESETS = {
-  CLEAR_SPRING: { sunColor: [1, 0.95, 0.84], sunI: 2.4, ash: 0, fog: 0.012, horizon: [0.62, 0.7, 0.76], zenith: [0.28, 0.42, 0.6], motes: 0, moteColor: [1, 1, 1], size: 0.04, fall: 0, sway: 0, breath: false, snow: false, hearthI: 0 },
-  ASH_VEIL: { sunColor: [0.8, 0.85, 0.95], sunI: 1.7, ash: 0.85, fog: 0.035, horizon: [0.36, 0.37, 0.4], zenith: [0.14, 0.16, 0.21], motes: 900, moteColor: [0.62, 0.6, 0.58], size: 0.05, fall: 0.35, sway: 0.05, breath: false, snow: false, hearthI: 0 },
-  FREEZING_DRIZZLE: { sunColor: [0.7, 0.76, 0.86], sunI: 1.2, ash: 0.3, fog: 0.03, horizon: [0.45, 0.48, 0.52], zenith: [0.2, 0.23, 0.28], motes: 1400, moteColor: [0.75, 0.82, 0.9], size: 0.025, fall: 3.2, sway: 0, breath: true, snow: false, hearthI: 0 },
-  HEAVY_SNOW: { sunColor: [0.85, 0.89, 0.95], sunI: 1.3, ash: 0.2, fog: 0.05, horizon: [0.6, 0.63, 0.67], zenith: [0.36, 0.4, 0.46], motes: 1600, moteColor: [0.95, 0.96, 1], size: 0.07, fall: 0.9, sway: 0.12, breath: true, snow: true, hearthI: 0 },
-  INTERIOR_HEARTH: { sunColor: [0.3, 0.25, 0.22], sunI: 0.2, ash: 0, fog: 0.06, horizon: [0.12, 0.09, 0.07], zenith: [0.05, 0.04, 0.04], motes: 260, moteColor: [1, 0.7, 0.4], size: 0.03, fall: 0.1, sway: 0.02, breath: false, snow: false, hearthI: 6 },
-  SUN_RETURN: { sunColor: [1, 0.8, 0.5], sunI: 2.8, ash: 0.15, fog: 0.02, horizon: [0.9, 0.7, 0.5], zenith: [0.35, 0.42, 0.55], motes: 200, moteColor: [1, 0.9, 0.7], size: 0.04, fall: 0.2, sway: 0.02, breath: false, snow: false, hearthI: 0 },
+  CLEAR_SPRING: preset(
+    "#e6d8b6",
+    "#779db3",
+    "#ffdb91",
+    4.1,
+    1.04,
+    0.022,
+    0.97,
+    0.42,
+    1.4,
+    0.08,
+    -0.065,
+    12,
+    0xffe8ac,
+    440,
+    0.05,
+  ),
+  ASH_VEIL: preset(
+    "#adb5bb",
+    "#556779",
+    "#cae3ff",
+    2.25,
+    0.94,
+    0.038,
+    0.85,
+    0.28,
+    1.1,
+    0.54,
+    -0.24,
+    18,
+    0xcdd1d1,
+    1950,
+    0.48,
+  ),
+  FREEZING_DRIZZLE: preset(
+    "#91a5b1",
+    "#435367",
+    "#b2d6ee",
+    1.62,
+    0.79,
+    0.05,
+    0.42,
+    0.86,
+    0.37,
+    0.2,
+    -4.4,
+    85,
+    0xc2d6e4,
+    2650,
+    0.55,
+  ),
+  HEAVY_SNOW: preset(
+    "#c6d4da",
+    "#8497aa",
+    "#e1f4ff",
+    1.28,
+    1.22,
+    0.079,
+    0.98,
+    1.18,
+    0.44,
+    0.24,
+    -1.04,
+    38,
+    0xf2f9ff,
+    4200,
+    0.76,
+  ),
+  INTERIOR_HEARTH: preset(
+    "#47312b",
+    "#211b21",
+    "#ff963b",
+    2.55,
+    0.31,
+    0.076,
+    0.91,
+    0.17,
+    0,
+    0.1,
+    0.58,
+    23,
+    0xff8731,
+    570,
+    0,
+  ),
+  SUN_RETURN: preset(
+    "#e2d5b5",
+    "#79929b",
+    "#ffd894",
+    3.6,
+    0.98,
+    0.027,
+    0.55,
+    0.53,
+    1.25,
+    -0.31,
+    -0.105,
+    14,
+    0xffdf94,
+    680,
+    0.22,
+  ),
 };
-
-const MAX_MOTES = 1600;
-const MAX_PUFF = 2400;
-const BOX = { x0: -12, x1: 12, y0: 0, y1: 7, z0: -9, z1: 6 };
-const wrap = (v, a, b) => a + ((((v - a) % (b - a)) + (b - a)) % (b - a));
-
-export class WeatherEngine {
-  constructor(scene, world, sky) {
-    this.scene = scene;
-    this.world = world;
-    this.sky = sky;
-    this.count = 0;
-
-    // Mote base positions (seeded once; positions are recomputed from the frame index)
-    const rnd = mulberry32(536);
-    this.base = new Float32Array(MAX_MOTES * 4);
-    for (let i = 0; i < MAX_MOTES; i++) {
-      this.base[i * 4] = BOX.x0 + rnd() * (BOX.x1 - BOX.x0);
-      this.base[i * 4 + 1] = BOX.y0 + rnd() * (BOX.y1 - BOX.y0);
-      this.base[i * 4 + 2] = BOX.z0 + rnd() * (BOX.z1 - BOX.z0);
-      this.base[i * 4 + 3] = rnd();
-    }
-    this.motePos = new THREE.BufferAttribute(new Float32Array(MAX_MOTES * 3), 3);
-    const mg = new THREE.BufferGeometry();
-    mg.setAttribute('position', this.motePos);
-    this.moteMat = new THREE.PointsMaterial({ size: 0.05, sizeAttenuation: true, transparent: true, opacity: 0.85, depthWrite: false });
-    this.motes = new THREE.Points(mg, this.moteMat);
-    this.motes.frustumCulled = false;
-    scene.add(this.motes);
-
-    // Footstep dust and breath puffs
-    this.puffPos = new THREE.BufferAttribute(new Float32Array(MAX_PUFF * 3), 3);
-    this.puffCol = new THREE.BufferAttribute(new Float32Array(MAX_PUFF * 3), 3);
-    const pg = new THREE.BufferGeometry();
-    pg.setAttribute('position', this.puffPos);
-    pg.setAttribute('color', this.puffCol);
-    this.puffMat = new THREE.PointsMaterial({ size: 0.09, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false });
-    this.puffs = new THREE.Points(pg, this.puffMat);
-    this.puffs.frustumCulled = false;
-    scene.add(this.puffs);
-
-    // Fixed, seeded sub-particle directions per event, so scrubbing reproduces the same puffs
-    this.eventSeeds = WorldState.events.map((_, i) => {
-      const r = mulberry32(1000 + i * 7919);
-      const out = [];
-      for (let j = 0; j < 12; j++) out.push([r() - 0.5, 0.3 + r() * 0.7, r() - 0.5, 0.7 + r() * 0.6]);
-      return out;
-    });
-
-    this.setPreset('ASH_VEIL');
-  }
-
-  setPreset(name) {
-    const p = PRESETS[name];
-    if (!p) throw new Error(`Unknown weather preset "${name}". Options: ${Object.keys(PRESETS).join(', ')}`);
-    this.name = name;
-    this.p = p;
-    WorldState.weather = name;
-    WorldState.sun.color = p.sunColor;
-    WorldState.sun.intensity = p.sunI;
-    WorldState.hearth.intensity = p.hearthI;
-
-    const { sun, hemi, hearthLight } = this.world;
-    sun.color.setRGB(p.sunColor[0], p.sunColor[1], p.sunColor[2]);
-    sun.intensity = p.sunI;
-    hemi.intensity = name === 'INTERIOR_HEARTH' ? 0.05 : 0.22;
-    hearthLight.intensity = p.hearthI;
-
-    this.scene.fog.density = p.fog;
-    this.scene.fog.color.setRGB(p.horizon[0], p.horizon[1], p.horizon[2]);
-    const u = this.sky.uniforms;
-    u.uHorizon.value.setRGB(p.horizon[0], p.horizon[1], p.horizon[2]);
-    u.uZenith.value.setRGB(p.zenith[0], p.zenith[1], p.zenith[2]);
-    u.uSunColor.value.setRGB(p.sunColor[0], p.sunColor[1], p.sunColor[2]);
-    u.uSunIntensity.value = p.sunI * 0.5;
-
-    this.moteMat.color.setRGB(p.moteColor[0], p.moteColor[1], p.moteColor[2]);
-    this.moteMat.size = p.size;
-    this.count = p.motes;
-    this.motes.geometry.setDrawRange(0, p.motes);
-  }
-
-  update(frame) {
-    const t = frame / FPS;
-    const disp = windDisplacement(frame);
-    const dx = disp[0], dz = disp[2];
-    const fall = this.p.fall, sway = this.p.sway;
-
-    // Motes: position is a pure function of the frame (no accumulated state)
-    const arr = this.motePos.array;
-    for (let i = 0; i < this.count; i++) {
-      const b = i * 4;
-      const r = this.base[b + 3];
-      arr[i * 3] = wrap(this.base[b] + dx * (0.5 + r), BOX.x0, BOX.x1) + sway * Math.sin(t * 1.3 + r * 6.28);
-      arr[i * 3 + 1] = wrap(this.base[b + 1] - fall * t * (0.7 + 0.6 * r), BOX.y0, BOX.y1);
-      arr[i * 3 + 2] = wrap(this.base[b + 2] + dz * (0.4 + r * 0.6), BOX.z0, BOX.z1);
-    }
-    this.motePos.needsUpdate = true;
-
-    // Puffs: each active event contributes its seeded sub-particles at this age
-    const pa = this.puffPos.array, ca = this.puffCol.array;
-    const dispNow = disp[0];
-    let n = 0;
-    const events = WorldState.events;
-    for (let e = 0; e < events.length && n < MAX_PUFF; e++) {
-      const ev = events[e];
-      const age = frame - ev.frame;
-      const isBreath = ev.type === 'exhale';
-      const life = isBreath ? 24 : 20;
-      if (age < 0 || age >= life) continue;
-      if (isBreath && !this.p.breath) continue;
-      const a = age / life;
-      const drift = dispNow - windDisplacement(ev.frame)[0];
-      const col = isBreath ? [0.8, 0.84, 0.9] : this.p.snow ? [0.92, 0.94, 0.98] : [0.34, 0.26, 0.18];
-      const fade = (1 - a) * (isBreath ? 0.5 : 0.9);
-      const spread = isBreath ? 0.12 : 0.35;
-      const seeds = this.eventSeeds[e];
-      for (let j = 0; j < seeds.length && n < MAX_PUFF; j++) {
-        const s = seeds[j];
-        pa[n * 3] = ev.pos[0] + s[0] * spread * a + drift * s[3] * 0.6;
-        pa[n * 3 + 1] = ev.pos[1] + s[1] * (isBreath ? 0.25 : 0.18) * a * s[3] + (isBreath ? 0.1 * a : 0.01);
-        pa[n * 3 + 2] = ev.pos[2] + s[2] * spread * a;
-        ca[n * 3] = col[0] * fade;
-        ca[n * 3 + 1] = col[1] * fade;
-        ca[n * 3 + 2] = col[2] * fade;
-        n++;
+export function makeWeather(scene) {
+  const r = mulberry32(705),
+    data = new Float32Array(4200 * 3);
+  for (let i = 0; i < data.length; i++) data[i] = r();
+  let g = new T.BufferGeometry();
+  g.setAttribute("position", new T.BufferAttribute(data, 3));
+  const uniforms = {
+    wind: { value: new T.Vector2() },
+    t: { value: 0 },
+    speed: { value: 0 },
+    size: { value: 0 },
+    tint: { value: new T.Color() },
+    rain: { value: 0 },
+  };
+  let particles = new T.Points(
+    g,
+    new T.ShaderMaterial({
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `uniform vec2 wind;uniform float t,speed,size;varying float opacity;
+ void main(){
+ vec3 v=position*vec3(13.,5.,16.)-vec3(5.6,0.,11.);
+ v.y=mod(v.y+t*speed*(.86+.28*position.x),5.)-.3;
+ v.xz+=wind*(1.1+t*.42)+vec2(.16*sin(2.*t+v.z*4.),.11*cos(1.2*t+v.x*6.));
+ vec4 p=modelViewMatrix*vec4(v,1.);
+ gl_Position=projectionMatrix*p;gl_PointSize=clamp(size*(.62+position.z*.52)/max(.5,-p.z),1.1,62.);
+ opacity=.86*smoothstep(.45,1.8,-p.z)*(1.-smoothstep(8.,17.,-p.z))*(.52+.46*position.y);}`,
+      fragmentShader: `varying float opacity;uniform vec3 tint;uniform float rain;
+ void main(){vec2 d=gl_PointCoord-.5;
+ if(rain>.5)d.x=(d.x+d.y*.19)*10.;
+ float a=1.-smoothstep(.14,.5,length(d));
+ gl_FragColor=vec4(tint,a*opacity);
+ #include <colorspace_fragment>
+ }`,
+    }),
+  );
+  particles.frustumCulled = false;
+  scene.add(particles);
+  const puffCount = 128,
+    xyz = new Float32Array(puffCount * 3),
+    alpha = new Float32Array(puffCount),
+    radius = new Float32Array(puffCount);
+  const seed = Array.from({ length: puffCount }, () => [
+    r() - 0.5,
+    r(),
+    r() - 0.5,
+  ]);
+  let fogGeo = new T.BufferGeometry();
+  for (let [k, v, n] of [
+    ["position", xyz, 3],
+    ["opacity", alpha, 1],
+    ["radius", radius, 1],
+  ])
+    fogGeo.setAttribute(k, new T.BufferAttribute(v, n));
+  let fog = new T.Points(
+    fogGeo,
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `attribute float opacity,radius;varying float a;varying float cold;
+ void main(){vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;
+ gl_PointSize=clamp(abs(radius)*1750./max(.4,-v.z),1.,112.);a=opacity;cold=step(0.,radius);}`,
+      fragmentShader: `varying float a,cold;void main(){float f=1.-smoothstep(.0,.5,length(gl_PointCoord-.5));gl_FragColor=vec4(mix(vec3(.46,.36,.27),vec3(.8,.86,.9),cold),a*f*f);}`,
+    }),
+  );
+  fog.frustumCulled = false;
+  scene.add(fog);
+  function feedback(s, world) {
+    let index = 0;
+    function puff(frame, origin, life, cold) {
+      let age = (s.frame - frame) / FPS;
+      if (age < 0 || age >= life) return;
+      let u = age / life;
+      for (let i = 0; i < 20; i++) {
+        let k = index++,
+          [dx, dy, dz] = seed[k],
+          x = age * ((cold ? 0.44 : -0.12) + dx * 0.37 + s.wind.x * 0.32);
+        xyz.set(
+          [
+            origin.x + x,
+            origin.y + age * (0.08 + 0.24 * dy) + 0.01,
+            origin.z + age * (dz * 0.29 + s.wind.z) - (cold ? age * 0.11 : 0),
+          ],
+          k * 3,
+        );
+        alpha[k] =
+          (cold ? 0.113 * s.p.breath : 0.089) *
+          (1 - u) *
+          smooth(0, 0.14, u + 0.04);
+        radius[k] =
+          (cold ? 1 : -1) *
+          (0.046 + u * (cold ? 0.24 : 0.155)) *
+          (0.67 + dy * 0.55);
       }
     }
-    this.puffPos.needsUpdate = true;
-    this.puffCol.needsUpdate = true;
-    this.puffs.geometry.setDrawRange(0, n);
-
-    // Sky follows the same wind
-    const u = this.sky.uniforms;
-    u.uTime.value = t;
-    u.uDrift.value.set(dx * 0.02, dz * 0.02);
-    u.uAsh.value = this.p.ash;
+    for (let [frame, d] of strikes)
+      if (frame >= 0) puff(frame, { ...lane(d), y: floorAt(d) }, 0.43, false);
+    for (let frame of [12, 62, 116, 136])
+      if (s.frame >= frame && s.frame - frame < 27)
+        puff(frame, joints(world.sample(frame)).mouth, 0.88, true);
+    fogGeo.setDrawRange(0, index);
+    for (let a of Object.values(fogGeo.attributes)) a.needsUpdate = true;
   }
+  return (s, world) => {
+    let { p, wind } = s;
+    uniforms.wind.value.set(wind.x, wind.z);
+    uniforms.t.value = s.t;
+    uniforms.speed.value = p.fall;
+    uniforms.size.value = p.size;
+    uniforms.tint.value.set(p.color);
+    uniforms.rain.value = +(p === PRESETS.FREEZING_DRIZZLE);
+    g.setDrawRange(0, p.amount);
+    scene.fog.color.set(p.haze);
+    scene.fog.density = p.fog * (1 + 0.14 * s.fade);
+    feedback(s, world);
+  };
 }
