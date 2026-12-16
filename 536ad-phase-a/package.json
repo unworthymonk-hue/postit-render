@@ -1,0 +1,33 @@
+{
+  "name": "536ad-studio-diorama",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "preview": "vite --host 127.0.0.1 --open",
+    "render": "node scripts/render.js",
+    "build": "vite build",
+    "markers": "node scripts/markers.js",
+    "check": "node scripts/check.js",
+    "webgl": "node scripts/webgl.js",
+    "stress": "vite --host 127.0.0.1 --open /?stress",
+    "geometry": "node scripts/geometry.js",
+    "visual": "node scripts/visual.js",
+    "ledger": "node scripts/ledger.js",
+    "baseline": "node scripts/baseline.js",
+    "retime": "node scripts/retime.js",
+    "stress:check": "node scripts/stress.js",
+    "strips": "node scripts/strips.js",
+    "report": "node scripts/report.js",
+    "qc": "npm run baseline && npm run geometry && npm run visual && npm run stress:check && npm run strips && npm run report"
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "1.1.0",
+    "playwright": "1.58.2",
+    "three": "0.170.0",
+    "vite": "6.4.3"
+  }
+}

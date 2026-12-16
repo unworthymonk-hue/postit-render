@@ -1,0 +1,2196 @@
+{
+  "characters": {
+    "Keeper": {
+      "scale": 1,
+      "cloak": "#893f30",
+      "hair": "#352822",
+      "eyeScale": 1,
+      "linen": "#c2a47b",
+      "leather": "#603e2f",
+      "feature": "temple cut"
+    },
+    "Marcus": {
+      "scale": 1,
+      "cloak": "#3e5854",
+      "hair": "#533323",
+      "eyeScale": 0.89,
+      "linen": "#c2a47b",
+      "leather": "#603e2f",
+      "feature": "split brow"
+    },
+    "Livia": {
+      "scale": 0.68,
+      "cloak": "#926436",
+      "hair": "#6e452b",
+      "eyeScale": 1.22,
+      "linen": "#c2a47b",
+      "leather": "#603e2f",
+      "feature": "freckles",
+      "blanket": "#625954"
+    },
+    "Gaius": {
+      "scale": 0.96,
+      "cloak": "#756451",
+      "hair": "#989286",
+      "eyeScale": 0.81,
+      "linen": "#c2a47b",
+      "leather": "#603e2f",
+      "feature": "age folds"
+    },
+    "Captain": {
+      "scale": 1.07,
+      "cloak": "#323947",
+      "hair": "#282728",
+      "eyeScale": 0.86,
+      "linen": "#c2a47b",
+      "leather": "#603e2f",
+      "feature": "helmet"
+    },
+    "Mother": {
+      "scale": 0.96,
+      "cloak": "#774939",
+      "hair": "#49342c",
+      "eyeScale": 1,
+      "linen": "#c2a47b",
+      "leather": "#603e2f",
+      "feature": "braid"
+    },
+    "Priest": {
+      "scale": 1,
+      "cloak": "#463c32",
+      "hair": "#726451",
+      "eyeScale": 0.9,
+      "linen": "#c2a47b",
+      "leather": "#603e2f",
+      "feature": "tonsure"
+    },
+    "Younger": {
+      "scale": 0.94,
+      "cloak": "#655143",
+      "hair": "#593d2e",
+      "eyeScale": 1.09,
+      "linen": "#c2a47b",
+      "leather": "#603e2f",
+      "feature": "bare jaw"
+    },
+    "Brother": {
+      "scale": 1,
+      "cloak": "#484237",
+      "hair": "#432e21",
+      "eyeScale": 0.96,
+      "linen": "#c2a47b",
+      "leather": "#603e2f",
+      "feature": "hollow cheeks"
+    }
+  },
+  "wear": [
+    {
+      "name": "homespun",
+      "shade": 1
+    },
+    {
+      "name": "mud",
+      "shade": 0.93
+    },
+    {
+      "name": "frayed",
+      "shade": 0.85
+    },
+    {
+      "name": "frost",
+      "shade": 0.8
+    },
+    {
+      "name": "threadbare",
+      "shade": 0.73
+    },
+    {
+      "name": "patched",
+      "shade": 0.76
+    }
+  ],
+  "layouts": {
+    "creek": {
+      "seed": 536,
+      "foreground": 1.1,
+      "stage": 0,
+      "back": -7.68
+    },
+    "door": {
+      "seed": 537,
+      "foreground": 1.1,
+      "stage": 0,
+      "back": -0.81
+    },
+    "field": {
+      "seed": 538,
+      "foreground": 1.1,
+      "stage": 0,
+      "back": -7.68
+    },
+    "granary": {
+      "seed": 539,
+      "foreground": 1.1,
+      "stage": 0,
+      "back": -2.75
+    },
+    "graves": {
+      "seed": 540,
+      "foreground": 1.1,
+      "stage": 0,
+      "back": -7.68
+    },
+    "hearth": {
+      "seed": 541,
+      "foreground": 1.1,
+      "stage": 0,
+      "back": -2.75
+    },
+    "lane": {
+      "seed": 542,
+      "foreground": 1.1,
+      "stage": 0,
+      "back": -7.68,
+      "houses": [
+        [
+          3.64,
+          -1.45,
+          -0.68
+        ],
+        [
+          -3.51,
+          -7.68,
+          0.39
+        ]
+      ],
+      "axis": 0.24,
+      "foregroundTimber": [
+        [
+          -2.22,
+          3.58,
+          1.88,
+          0.212
+        ],
+        [
+          -3,
+          3.67,
+          -1.98,
+          3.55
+        ]
+      ]
+    },
+    "pines": {
+      "seed": 543,
+      "foreground": 1.1,
+      "stage": 0,
+      "back": -7.68
+    },
+    "shutter": {
+      "seed": 544,
+      "foreground": 1.1,
+      "stage": 0,
+      "back": -0.81
+    }
+  },
+  "scenes": {
+    "July noon / ASH_VEIL": {
+      "time": "July noon",
+      "weather": "ASH_VEIL",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 1,
+      "level": 1
+    },
+    "April night / ASH_VEIL": {
+      "time": "April night",
+      "weather": "ASH_VEIL",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 4,
+      "level": 0.6
+    },
+    "March morning / CLEAR_SPRING": {
+      "time": "March morning",
+      "weather": "CLEAR_SPRING",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 0,
+      "level": 1
+    },
+    "late March noon / ASH_VEIL": {
+      "time": "late March noon",
+      "weather": "ASH_VEIL",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 1,
+      "level": 1
+    },
+    "September day / ASH_VEIL": {
+      "time": "September day",
+      "weather": "ASH_VEIL",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 1,
+      "level": 1
+    },
+    "September day / INTERIOR_HEARTH": {
+      "time": "September day",
+      "weather": "INTERIOR_HEARTH",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 1,
+      "level": 1
+    },
+    "September evening / INTERIOR_HEARTH": {
+      "time": "September evening",
+      "weather": "INTERIOR_HEARTH",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 2,
+      "level": 0.8
+    },
+    "September evening / ASH_VEIL": {
+      "time": "September evening",
+      "weather": "ASH_VEIL",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 2,
+      "level": 0.8
+    },
+    "October dawn / FREEZING_DRIZZLE": {
+      "time": "October dawn",
+      "weather": "FREEZING_DRIZZLE",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 2,
+      "level": 1
+    },
+    "October evening / INTERIOR_HEARTH": {
+      "time": "October evening",
+      "weather": "INTERIOR_HEARTH",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 2,
+      "level": 0.8
+    },
+    "October dawn / INTERIOR_HEARTH": {
+      "time": "October dawn",
+      "weather": "INTERIOR_HEARTH",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 2,
+      "level": 1
+    },
+    "November dusk / FREEZING_DRIZZLE": {
+      "time": "November dusk",
+      "weather": "FREEZING_DRIZZLE",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 2,
+      "level": 0.8
+    },
+    "November dusk / HEAVY_SNOW": {
+      "time": "November dusk",
+      "weather": "HEAVY_SNOW",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 3,
+      "level": 0.8
+    },
+    "December afternoon / HEAVY_SNOW": {
+      "time": "December afternoon",
+      "weather": "HEAVY_SNOW",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 3,
+      "level": 1
+    },
+    "December afternoon / INTERIOR_HEARTH": {
+      "time": "December afternoon",
+      "weather": "INTERIOR_HEARTH",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 3,
+      "level": 1
+    },
+    "January morning / HEAVY_SNOW": {
+      "time": "January morning",
+      "weather": "HEAVY_SNOW",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 3,
+      "level": 1
+    },
+    "January morning / INTERIOR_HEARTH": {
+      "time": "January morning",
+      "weather": "INTERIOR_HEARTH",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 3,
+      "level": 1
+    },
+    "February dawn / INTERIOR_HEARTH": {
+      "time": "February dawn",
+      "weather": "INTERIOR_HEARTH",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 4,
+      "level": 1
+    },
+    "March afternoon / HEAVY_SNOW": {
+      "time": "March afternoon",
+      "weather": "HEAVY_SNOW",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 4,
+      "level": 1
+    },
+    "March afternoon / ASH_VEIL": {
+      "time": "March afternoon",
+      "weather": "ASH_VEIL",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 4,
+      "level": 1
+    },
+    "February night / HEAVY_SNOW": {
+      "time": "February night",
+      "weather": "HEAVY_SNOW",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 4,
+      "level": 0.6
+    },
+    "February night / INTERIOR_HEARTH": {
+      "time": "February night",
+      "weather": "INTERIOR_HEARTH",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 4,
+      "level": 0.6
+    },
+    "April night / HEAVY_SNOW": {
+      "time": "April night",
+      "weather": "HEAVY_SNOW",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 4,
+      "level": 0.6
+    },
+    "April night / INTERIOR_HEARTH": {
+      "time": "April night",
+      "weather": "INTERIOR_HEARTH",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 4,
+      "level": 0.6
+    },
+    "May dawn / ASH_VEIL": {
+      "time": "May dawn",
+      "weather": "ASH_VEIL",
+      "side": "right",
+      "angle": 78,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 4,
+      "level": 1
+    },
+    "August noon / SUN_RETURN": {
+      "time": "August noon",
+      "weather": "SUN_RETURN",
+      "side": "left",
+      "angle": 66,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 5,
+      "level": 1
+    },
+    "September noon / SUN_RETURN": {
+      "time": "September noon",
+      "weather": "SUN_RETURN",
+      "side": "left",
+      "angle": 66,
+      "wind": [
+        -1,
+        0.14
+      ],
+      "wear": 5,
+      "level": 1
+    }
+  },
+  "continuity": {
+    "S01": {
+      "scene": "July noon / ASH_VEIL",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S02": {
+      "scene": "July noon / ASH_VEIL",
+      "set": "field",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S03": {
+      "scene": "July noon / ASH_VEIL",
+      "set": "field",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S04": {
+      "scene": "July noon / ASH_VEIL",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S05": {
+      "scene": "April night / ASH_VEIL",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "Marcus:both",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "veil": 0.24,
+      "blocking": "lead-left / partner-right"
+    },
+    "S06": {
+      "scene": "April night / ASH_VEIL",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "Marcus:both",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S07": {
+      "scene": "July noon / ASH_VEIL",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "cross left to right"
+    },
+    "S08": {
+      "scene": "July noon / ASH_VEIL",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S09": {
+      "scene": "July noon / ASH_VEIL",
+      "set": "field",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S10": {
+      "scene": "March morning / CLEAR_SPRING",
+      "set": "creek",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "Keeper:both",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "cross left to right"
+    },
+    "S11": {
+      "scene": "March morning / CLEAR_SPRING",
+      "set": "creek",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "Keeper:both",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "cross left to right"
+    },
+    "S12": {
+      "scene": "March morning / CLEAR_SPRING",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S13": {
+      "scene": "March morning / CLEAR_SPRING",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S14": {
+      "scene": "March morning / CLEAR_SPRING",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "cross left to right"
+    },
+    "S15": {
+      "scene": "March morning / CLEAR_SPRING",
+      "set": "field",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "veil": 0.24,
+      "blocking": "cross left to right"
+    },
+    "S16": {
+      "scene": "March morning / CLEAR_SPRING",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:right",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S17": {
+      "scene": "March morning / CLEAR_SPRING",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:right",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S18": {
+      "scene": "March morning / CLEAR_SPRING",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:right",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S19": {
+      "scene": "March morning / CLEAR_SPRING",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "cross left to right"
+    },
+    "S20": {
+      "scene": "late March noon / ASH_VEIL",
+      "set": "field",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S21": {
+      "scene": "late March noon / ASH_VEIL",
+      "set": "field",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S22": {
+      "scene": "late March noon / ASH_VEIL",
+      "set": "field",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S23": {
+      "scene": "July noon / ASH_VEIL",
+      "set": "field",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "reflectanceBoost": 1.35,
+      "blocking": "lead-left / partner-right"
+    },
+    "S24": {
+      "scene": "July noon / ASH_VEIL",
+      "set": "field",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S25": {
+      "scene": "July noon / ASH_VEIL",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "cross left to right"
+    },
+    "S26": {
+      "scene": "July noon / ASH_VEIL",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:right",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S27": {
+      "scene": "July noon / ASH_VEIL",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S28": {
+      "scene": "September day / ASH_VEIL",
+      "set": "field",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S29": {
+      "scene": "September day / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S30": {
+      "scene": "September day / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S31": {
+      "scene": "September day / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S32": {
+      "scene": "September day / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 14,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S33": {
+      "scene": "September evening / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 7,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S34": {
+      "scene": "September evening / ASH_VEIL",
+      "set": "pines",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 7,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S35": {
+      "scene": "September evening / INTERIOR_HEARTH",
+      "set": "hearth",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "table:none"
+      },
+      "food": 7,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S36": {
+      "scene": "September evening / INTERIOR_HEARTH",
+      "set": "hearth",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "table:none"
+      },
+      "food": 7,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "veil": 0.28,
+      "blocking": "lead-left / partner-right"
+    },
+    "S37": {
+      "scene": "October dawn / FREEZING_DRIZZLE",
+      "set": "creek",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "Keeper:both",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 7,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S38": {
+      "scene": "October dawn / FREEZING_DRIZZLE",
+      "set": "creek",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "Keeper:both",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 7,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "cross left to right"
+    },
+    "S39": {
+      "scene": "October evening / INTERIOR_HEARTH",
+      "set": "hearth",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 7,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S40": {
+      "scene": "October evening / INTERIOR_HEARTH",
+      "set": "hearth",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 7,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S41": {
+      "scene": "October dawn / INTERIOR_HEARTH",
+      "set": "hearth",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "table:none"
+      },
+      "food": 7,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "veil": 0.28,
+      "blocking": "lead-left / partner-right"
+    },
+    "S42": {
+      "scene": "October dawn / FREEZING_DRIZZLE",
+      "set": "creek",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 7,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "cross left to right"
+    },
+    "S43": {
+      "scene": "October dawn / FREEZING_DRIZZLE",
+      "set": "creek",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 7,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "reflectanceBoost": 1.86,
+      "blocking": "lead-left / partner-right"
+    },
+    "S44": {
+      "scene": "November dusk / FREEZING_DRIZZLE",
+      "set": "graves",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "Keeper:both",
+        "bread": "store:none"
+      },
+      "food": 7,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S45": {
+      "scene": "November dusk / HEAVY_SNOW",
+      "set": "graves",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 7,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "cross left to right"
+    },
+    "S46": {
+      "scene": "November dusk / HEAVY_SNOW",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S47": {
+      "scene": "December afternoon / HEAVY_SNOW",
+      "set": "graves",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "Marcus:both",
+        "bread": "store:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S48": {
+      "scene": "December afternoon / HEAVY_SNOW",
+      "set": "graves",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "Marcus:both",
+        "bread": "store:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S49": {
+      "scene": "December afternoon / HEAVY_SNOW",
+      "set": "graves",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "Marcus:both",
+        "bread": "store:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "cross left to right"
+    },
+    "S50": {
+      "scene": "December afternoon / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "table:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S51": {
+      "scene": "January morning / HEAVY_SNOW",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S52": {
+      "scene": "January morning / HEAVY_SNOW",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S53": {
+      "scene": "January morning / HEAVY_SNOW",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S54": {
+      "scene": "January morning / HEAVY_SNOW",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S55": {
+      "scene": "January morning / HEAVY_SNOW",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S56": {
+      "scene": "January morning / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": true,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S57": {
+      "scene": "January morning / HEAVY_SNOW",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:right",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": true,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S58": {
+      "scene": "January morning / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": true,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S59": {
+      "scene": "January morning / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": true,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S60": {
+      "scene": "January morning / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 3,
+      "seed": 6,
+      "concealed": true,
+      "wrap": false,
+      "veil": 0.28,
+      "blocking": "lead-left / partner-right"
+    },
+    "S61": {
+      "scene": "January morning / HEAVY_SNOW",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": true,
+      "wrap": false,
+      "blocking": "cross left to right"
+    },
+    "S62": {
+      "scene": "January morning / HEAVY_SNOW",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": true,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S63": {
+      "scene": "January morning / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S64": {
+      "scene": "January morning / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S65": {
+      "scene": "February dawn / INTERIOR_HEARTH",
+      "set": "hearth",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S66": {
+      "scene": "March afternoon / HEAVY_SNOW",
+      "set": "graves",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S67": {
+      "scene": "March afternoon / ASH_VEIL",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S68": {
+      "scene": "February night / HEAVY_SNOW",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Marcus:belt",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S69": {
+      "scene": "February night / HEAVY_SNOW",
+      "set": "shutter",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "sill:none",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S70": {
+      "scene": "February night / HEAVY_SNOW",
+      "set": "shutter",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "sill:none",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S71": {
+      "scene": "February night / HEAVY_SNOW",
+      "set": "shutter",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "sill:none",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S72": {
+      "scene": "February night / HEAVY_SNOW",
+      "set": "shutter",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "sill:none",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S73": {
+      "scene": "February night / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "sill:none",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S74": {
+      "scene": "February night / HEAVY_SNOW",
+      "set": "lane",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "sill:none",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S75": {
+      "scene": "February night / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "sill:none",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S76": {
+      "scene": "February night / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "sill:none",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "veil": 0.28,
+      "blocking": "lead-left / partner-right"
+    },
+    "S77": {
+      "scene": "February night / HEAVY_SNOW",
+      "set": "shutter",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Keeper:right>Livia:both",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S78": {
+      "scene": "February night / HEAVY_SNOW",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S79": {
+      "scene": "April night / HEAVY_SNOW",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "Marcus:both",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S80": {
+      "scene": "April night / HEAVY_SNOW",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "Marcus:both",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S81": {
+      "scene": "April night / HEAVY_SNOW",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "Marcus:both",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S82": {
+      "scene": "April night / HEAVY_SNOW",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:cord",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "Marcus:both",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S83": {
+      "scene": "April night / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:right",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "Marcus:both",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S84": {
+      "scene": "April night / HEAVY_SNOW",
+      "set": "door",
+      "gear": {
+        "key": "Keeper:right",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "Marcus:both",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S85": {
+      "scene": "April night / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Keeper:right>Marcus:right",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 6,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S86": {
+      "scene": "April night / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Marcus:right",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 5,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S87": {
+      "scene": "April night / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Marcus:right",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 5,
+      "concealed": false,
+      "wrap": true,
+      "veil": 0.28,
+      "blocking": "lead-left / partner-right"
+    },
+    "S88": {
+      "scene": "April night / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Marcus:right",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 5,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S89": {
+      "scene": "April night / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Marcus:right",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 5,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S90": {
+      "scene": "April night / INTERIOR_HEARTH",
+      "set": "granary",
+      "gear": {
+        "key": "Marcus:right>ground:none",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 5,
+      "concealed": false,
+      "wrap": true,
+      "blocking": "lead-left / partner-right"
+    },
+    "S91": {
+      "scene": "May dawn / ASH_VEIL",
+      "set": "field",
+      "gear": {
+        "key": "ground:none",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 0,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S92": {
+      "scene": "August noon / SUN_RETURN",
+      "set": "field",
+      "gear": {
+        "key": "ground:none",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 0,
+      "concealed": false,
+      "wrap": false,
+      "reflectanceBoost": 1.55,
+      "blocking": "lead-left / partner-right"
+    },
+    "S93": {
+      "scene": "September noon / SUN_RETURN",
+      "set": "lane",
+      "gear": {
+        "key": "ground:none",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 0,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S94": {
+      "scene": "September noon / SUN_RETURN",
+      "set": "graves",
+      "gear": {
+        "key": "ground:none",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 0,
+      "concealed": false,
+      "wrap": false,
+      "veil": 0.32,
+      "blocking": "lead-left / partner-right"
+    },
+    "S95": {
+      "scene": "September noon / SUN_RETURN",
+      "set": "field",
+      "gear": {
+        "key": "ground:none",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 0,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    },
+    "S96": {
+      "scene": "September noon / SUN_RETURN",
+      "set": "lane",
+      "gear": {
+        "key": "ground:none",
+        "box": "Livia:both",
+        "buckets": "bank:none",
+        "spade": "rest:none",
+        "bread": "store:none"
+      },
+      "food": 0,
+      "seed": 0,
+      "concealed": false,
+      "wrap": false,
+      "blocking": "lead-left / partner-right"
+    }
+  },
+  "props": {
+    "key": "iron, twin teeth",
+    "box": "cedar, two iron bands",
+    "buckets": "oak pair",
+    "spade": "ash shaft",
+    "food": "front left",
+    "seed": "rear right",
+    "bread": "bark loaf"
+  },
+  "master": "Gothic Production Prompts 1 and 2. Hard cuts, living stillness, motivated travel, no camera noise.",
+  "weather": {
+    "CLEAR_SPRING": {
+      "haze": "#e6d8b6",
+      "sky": "#779db3",
+      "sun": "#ffdb91",
+      "key": 4.1,
+      "fill": 1.04,
+      "fog": 0.022,
+      "rough": 0.97,
+      "wind": 0.42,
+      "disc": 1.4,
+      "dim": 0.08,
+      "fall": -0.065,
+      "size": 12,
+      "color": 16771244,
+      "amount": 440,
+      "breath": 0.05,
+      "rain": 0,
+      "snow": 0
+    },
+    "ASH_VEIL": {
+      "haze": "#adb5bb",
+      "sky": "#556779",
+      "sun": "#cae3ff",
+      "key": 2.25,
+      "fill": 0.94,
+      "fog": 0.038,
+      "rough": 0.85,
+      "wind": 0.28,
+      "disc": 1.1,
+      "dim": 0.54,
+      "fall": -0.24,
+      "size": 18,
+      "color": 13488593,
+      "amount": 1950,
+      "breath": 0.48,
+      "rain": 0,
+      "snow": 0
+    },
+    "FREEZING_DRIZZLE": {
+      "haze": "#91a5b1",
+      "sky": "#435367",
+      "sun": "#b2d6ee",
+      "key": 1.62,
+      "fill": 0.79,
+      "fog": 0.05,
+      "rough": 0.42,
+      "wind": 0.86,
+      "disc": 0.37,
+      "dim": 0.2,
+      "fall": -4.4,
+      "size": 85,
+      "color": 12768996,
+      "amount": 2650,
+      "breath": 0.55,
+      "rain": 1,
+      "snow": 0
+    },
+    "HEAVY_SNOW": {
+      "haze": "#c6d4da",
+      "sky": "#8497aa",
+      "sun": "#e1f4ff",
+      "key": 1.28,
+      "fill": 1.22,
+      "fog": 0.079,
+      "rough": 0.98,
+      "wind": 1.18,
+      "disc": 0.44,
+      "dim": 0.24,
+      "fall": -1.04,
+      "size": 38,
+      "color": 15923711,
+      "amount": 4200,
+      "breath": 0.76,
+      "rain": 0,
+      "snow": 1
+    },
+    "INTERIOR_HEARTH": {
+      "haze": "#47312b",
+      "sky": "#211b21",
+      "sun": "#ff963b",
+      "key": 2.55,
+      "fill": 0.31,
+      "fog": 0.076,
+      "rough": 0.91,
+      "wind": 0.17,
+      "disc": 0,
+      "dim": 0.1,
+      "fall": 0.58,
+      "size": 23,
+      "color": 16746289,
+      "amount": 570,
+      "breath": 0,
+      "rain": 0,
+      "snow": 0
+    },
+    "SUN_RETURN": {
+      "haze": "#e2d5b5",
+      "sky": "#79929b",
+      "sun": "#ffd894",
+      "key": 3.6,
+      "fill": 0.98,
+      "fog": 0.027,
+      "rough": 0.55,
+      "wind": 0.53,
+      "disc": 1.25,
+      "dim": -0.31,
+      "fall": -0.105,
+      "size": 14,
+      "color": 16768916,
+      "amount": 680,
+      "breath": 0.22,
+      "rain": 0,
+      "snow": 0
+    }
+  }
+}

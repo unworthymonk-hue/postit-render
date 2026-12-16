@@ -22,7 +22,7 @@ if [ -f "$ROOT/../.diorama-mode" ]; then
   OUT="${OUT:-out/$MODE}"
   read -r FSTART FEND <<< "${FRAMES:-1 300}"
   mkdir -p "$ROOT/$OUT/frames"
-  cd "$ROOT/../536ad-studio"
+  cd "$ROOT/../536ad-phase-a"
   npm ci --no-audit --no-fund
   for i in 1 2 3; do
     sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 > /dev/null && break
