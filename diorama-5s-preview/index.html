@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>536 AD Diorama - 5s Preview</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 14px system-ui, sans-serif; overflow: hidden; }
+    #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+    #stage canvas { width: min(100vw, calc(100vh * 16 / 9)); height: auto; display: block; }
+    #ui { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px; background: rgba(0,0,0,0.6); display: flex; gap: 10px; align-items: center; }
+    #ui input[type=range] { flex: 1; }
+    body.render #ui { display: none; }
+    button, select { background: #222; color: #eee; border: 1px solid #444; padding: 6px 10px; border-radius: 4px; }
+    #frameLabel { font-variant-numeric: tabular-nums; min-width: 150px; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="ui">
+    <button id="playBtn">Play</button>
+    <input id="scrub" type="range" min="0" max="149" value="0" />
+    <span id="frameLabel">0 / 149</span>
+    <select id="weather">
+      <option>CLEAR_SPRING</option>
+      <option selected>ASH_VEIL</option>
+      <option>FREEZING_DRIZZLE</option>
+      <option>HEAVY_SNOW</option>
+      <option>INTERIOR_HEARTH</option>
+      <option>SUN_RETURN</option>
+    </select>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

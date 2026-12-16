@@ -17,6 +17,18 @@ esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+# Diorama dispatch: 536 AD 5s preview, 150 frames duplicated to workflow's 300, 960x540
+if [ -f "$ROOT/../.diorama-mode" ]; then
+  OUT="${OUT:-out/$MODE}"
+  read -r FSTART FEND <<< "${FRAMES:-1 300}"
+  mkdir -p "$ROOT/$OUT/frames"
+  cd "$ROOT/../diorama-5s-preview"
+  npm ci --no-audit --no-fund
+  npx playwright install --with-deps chromium
+  node scripts/farm_chunk.mjs "$FSTART" "$FEND" "$ROOT/$OUT/frames"
+  echo "diorama frames: $(ls "$ROOT/$OUT/frames" | wc -l)"
+  exit 0
+fi
 # Deadpan dispatch: marker routes to deadpan-studio demo preview (540x960, frames 1-300)
 if [ -f "$ROOT/../.deadpan-mode" ]; then
   BLENDER="${BLENDER:-blender}"
