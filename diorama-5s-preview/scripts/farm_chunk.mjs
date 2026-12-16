@@ -25,12 +25,12 @@ try {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.error(`[page error] ${e.message}`));
   await page.goto(`${baseUrl}?render=1&weather=ASH_VEIL`, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.READY === true, null, { timeout: 180000 });
+  await page.waitForFunction(() => window.ready === true || window.READY === true, null, { timeout: 180000 });
   for (let i = 0; i < count; i++) {
     const d = dStart + i;
     const b64 = await page.evaluate((frame) => {
       window.setFrame(frame);
-      const src = document.querySelector('#stage canvas');
+      const src = document.querySelector('#stage canvas') || document.querySelector('#stage');
       const c = document.createElement('canvas');
       c.width = 960; c.height = 540;
       c.getContext('2d').drawImage(src, 0, 0, 960, 540);
