@@ -24,7 +24,11 @@ if [ -f "$ROOT/../.diorama-mode" ]; then
   mkdir -p "$ROOT/$OUT/frames"
   cd "$ROOT/../diorama-5s-preview"
   npm ci --no-audit --no-fund
-  npx playwright install --with-deps chromium
+  for i in 1 2 3; do
+    sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 > /dev/null && break
+    echo "apt retry $i"; sleep 10
+  done
+  npx playwright install chromium
   node scripts/farm_chunk.mjs "$FSTART" "$FEND" "$ROOT/$OUT/frames"
   echo "diorama frames: $(ls "$ROOT/$OUT/frames" | wc -l)"
   exit 0
