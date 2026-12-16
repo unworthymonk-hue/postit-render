@@ -5,6 +5,7 @@ SAMPLES = {"still": 16, "acting": 8, "demo": 32, "final": 48}
 
 # Toon shading: (light level, brightness). Three soft tones.
 TOON_STOPS = [(0.0, 0.42), (0.10, 0.46), (0.16, 0.70), (0.34, 0.74), (0.42, 1.0)]
+SET_DIM = 0.8                      # locations are darker than characters, so characters pop
 NIGHT_TINT = (0.86, 0.89, 1.0)      # cool ambient multiplier on every toon surface
 INK = "#1A1220"
 OUTLINE = 0.0075                    # base outline thickness of big parts, in metres

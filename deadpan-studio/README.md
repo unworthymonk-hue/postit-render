@@ -35,7 +35,9 @@ A full video needs **both** a timed script and its voiceover. See `templates/scr
 * **Look:** colors, outline, caption style, render size are in `studio/config.py`.
 
 ## 5. Honest status
-The code was run end to end (building scenes, lip-sync, captions, audio, gates, framing and outline checks) on Blender 4.5, 5.2 and 5.3, **but nothing was rendered** where it was written.
-So colors, light strength and shading are untested on screen. Expect a few tweak rounds: send back the preview pictures and say what looks wrong.
+The code was run end to end (scenes, lip-sync, captions, audio, gates, framing and outline checks) on Blender 4.5, 5.2 and 5.3. Version 1.1 was tuned after a real render of the demo came back (see `CHANGES.md`).
+Nothing has been rendered where the code was written, so every new look is first judged on your PC. Send back preview pictures and say what looks wrong.
+
+You can also open `scene.blend` and press Render > Render Animation: it is set up for a 1080x1920 video with the voice (saved next to the .blend).
 
 If a command fails, copy the red text and send it back. Blender not found? Set the `BLENDER` environment variable to the full path of Blender.

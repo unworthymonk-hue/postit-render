@@ -117,9 +117,9 @@ def _see_through(nt, color, alpha, strength=1.0):
     return mix.outputs[0]
 
 
-def toon(hex_color, rim=0.0, spill=0.22):
+def toon(hex_color, rim=0.0, spill=0.22, dim=1.0):
     """Cel shading from real lamps, plus a rim that only shows where light lands."""
-    key = ("toon", hex_color, rim, spill)
+    key = ("toon", hex_color, rim, spill, dim)
     if key in _cache:
         return _cache[key]
     m, nt = _material("toon_" + hex_color)
@@ -132,7 +132,7 @@ def toon(hex_color, rim=0.0, spill=0.22):
     vm = "ShaderNodeVectorMath"
     shade = _math(nt, vm, "MULTIPLY", _ramp(nt, lum.outputs[0], C.TOON_STOPS), C.NIGHT_TINT)
     tint = _math(nt, vm, "SCALE", lit.outputs["Color"], scale=spill)
-    color = _math(nt, vm, "MULTIPLY", _math(nt, vm, "ADD", shade, tint), rgba(hex_color)[:3])
+    color = _math(nt, vm, "MULTIPLY", _math(nt, vm, "ADD", shade, tint), tuple(c * dim for c in rgba(hex_color)[:3]))
     if rim:
         weight = nt.nodes.new("ShaderNodeLayerWeight")
         weight.inputs["Blend"].default_value = 0.35

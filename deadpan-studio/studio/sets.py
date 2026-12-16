@@ -4,9 +4,12 @@ from pathlib import Path
 
 import bpy
 
+from . import config as C
 from . import core
 
-T = core.toon
+def T(hex_color, **kw):
+    return core.toon(hex_color, dim=C.SET_DIM, **kw)
+
 
 
 def build(meta, project_dir, frames, rng):
@@ -75,9 +78,8 @@ def _street(frames, rng):
     core.mesh("bulb", core.box(0.17, 0.15, 0.03), core.flat("#FFE2B0", 2.0), loc=(lamp[0], lamp[1], 2.4), smooth=False)
     core.card("lamp_glow", core.halo("#FFC477", 0.6), (lamp[0], lamp[1] - 0.1, 2.36), (0.75, 1, 0.75))
     core.light("POINT", "street", "#FFB867", 70, loc=(lamp[0], lamp[1] - 0.2, 2.25))
-    for x, color, a in ((-0.7, "#FFB867", 0.30), (0.6, "#9FD8FF", 0.22), (-2.2, "#F4B45E", 0.18),
-                        (1.8, "#F4B45E", 0.18)):
-        core.card("wet_smear", core.halo(color, a, 1.4), (x, -1.45, -0.025), (0.13, 1, 0.85),
+    for x, y, color, a, r in ((-0.7, 0.2, "#FFB867", 0.16, 1.5), (0.5, -0.8, "#9FD8FF", 0.13, 1.0)):
+        core.card("light_pool", core.halo(color, a, 1.3), (x, y, 0.012), (r, 1, r * 0.5),   # light spilled on wet ground
                   (math.radians(-90), 0, 0))
     rain(frames, rng)
     ripples(frames, rng)
@@ -148,10 +150,10 @@ def _plate(meta, project_dir):
 # ------------------------------------------------------------------ weather
 def rain(frames, rng):
     fall = 3.6
-    mat = core.glassy("#CBD8F0", 0.34)
+    mat = core.glassy("#CBD8F0", 0.38)
     for k, period in enumerate((15, 18, 21)):
         verts, faces = [], []
-        for _ in range(100):
+        for _ in range(140):
             x, y, z = rng.uniform(-3.2, 3.2), rng.uniform(-0.75, 2.5), rng.uniform(0, fall)
             length = rng.uniform(0.09, 0.2)
             for dz in (0, fall):

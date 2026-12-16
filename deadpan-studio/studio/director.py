@@ -53,12 +53,14 @@ def build(shotlist, project_dir):
     hero = Hero(tl)
     monster = MONSTERS[meta.get("monster", "vendor").lower()](tl)
     hero.aim_lamp_at(monster.face_empty)
+    paddle_at = min((s["start"] + b.get("t", 0) for s in shots for b in s.get("beats", [])
+                     if b["who"] == "hero" and b["do"] == "paddle"), default=None)
     cams = []
     for i, shot in enumerate(shots):
         first = tl.frame(shot["start"])
         last = max(first, min(scene.frame_end, tl.frame(shot["end"]) - 1))
         shake = [tl.frame(shot["start"] + b.get("t", 0)) for b in shot.get("beats", []) if b["who"] == "camera"]
-        cam, pos = camera.make(i, shot, hero, monster, first, last, shake, rng)
+        cam, pos = camera.make(i, shot, hero, monster, first, last, shake, rng, paddle_at is not None and shot["end"] > paddle_at)
         scene.timeline_markers.new(cam.name, frame=first).camera = cam
         cams.append((cam, first, last))
         ctx = {"cam": pos, "monster": monster.face_rest(), "hero": hero.face_rest()}
@@ -66,6 +68,10 @@ def build(shotlist, project_dir):
             if b["who"] != "camera":
                 actor = hero if b["who"] == "hero" else monster
                 actor.do(b["do"], shot["start"] + b.get("t", 0), ctx, b.get("value"))
+    for shot in shots:
+        if shot["camera"] in ("monster_close", "monster_low"):    # a half-cropped Wren would look like a mistake
+            tl.key(hero.stage, "location", -0.9, shot["start"], 0, 0)
+            tl.key(hero.stage, "location", 0.0, shot["end"], 0, 0)
     audio_path = Path(project_dir) / meta["audio"] if meta.get("audio") else None
     env = audio.envelope(audio_path, fps) if audio_path and audio_path.exists() else None
     for line in lines:
@@ -75,7 +81,7 @@ def build(shotlist, project_dir):
     hero.idle(total, rng)
     monster.idle(total, rng)
     camera.captions(tl, lines, shots, [c[0] for c in cams], total)
-    _line_weights(cams, shots, hero, monster)
+    _line_weights(cams, shots, hero, monster, paddle_at)
     tl.bake()
     if env is not None:
         core.add_sound(scene, audio_path.resolve())
@@ -85,12 +91,12 @@ def build(shotlist, project_dir):
                 audio=audio_path if env is not None else None)
 
 
-def _line_weights(cams, shots, hero, monster):
+def _line_weights(cams, shots, hero, monster, paddle_at):
     """Outlines are world-space shells, so key their thickness per shot to keep the same pixel weight."""
     mods = [(ob, ob.modifiers["outline"]) for ob in bpy.data.objects if "outline" in ob.modifiers]
     base = [m.thickness for _, m in mods]
     for shot, (cam, first, last) in zip(shots, cams):
-        target, pos, lens = camera.frame_shot(shot["camera"], hero, monster)
+        target, pos, lens = camera.frame_shot(shot["camera"], hero, monster, paddle_at is not None and shot["end"] > paddle_at)
         height = (pos - target).length * 32 / lens
         scale = min(max(height * C.OUTLINE_PX / 1280 / C.OUTLINE, 0.3), 2.2)
         for (ob, mod), t in zip(mods, base):

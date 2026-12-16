@@ -70,7 +70,8 @@ class Hero:
         self.tl, self.pos, self.yaw = tl, Vector(pos), yaw
         self.mouth_log = [(0.0, "rest")]
         core.owner("hero")
-        self.root = core.empty("CTRL_hero", loc=pos)
+        self.stage = core.empty("CTRL_hero_stage")      # slid off-screen during monster-only shots
+        self.root = core.empty("CTRL_hero", self.stage, pos)
         self.root.rotation_euler.z = math.radians(yaw)
         core.card("hero_shadow", core.halo("#000000", 0.6, 1.1, 0.0), (0, 0, 0.016), (0.34, 1, 0.26),
                   (math.radians(-90), 0, 0), self.root)

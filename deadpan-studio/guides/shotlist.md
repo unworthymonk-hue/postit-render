@@ -23,5 +23,7 @@
 | `wide` | establishing |
 | `high` | looking down, isolation |
 
+In `monster_close` and `monster_low` Wren is moved off-screen automatically, so he is never half-cropped at the edge.
+
 `push` 1.0 is locked off; 1.07 gentle; 1.15 strong.
 After any edit run `preview NAME`. Approvals expire automatically.

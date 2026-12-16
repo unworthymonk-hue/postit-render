@@ -48,6 +48,7 @@ whether Wren ends on the score-paddle punchline (`# punchline: 2/10`).
 | new monster / location | guides/extending.md |
 
 After every change tell the user exactly which command to run next and what to look at (guides/checklist.md).
+When the user sends back a render or preview pictures, look at them against guides/visual_standard.md, say plainly what works and what does not, fix the specific things, and never claim a fix is verified until they render again.
 
 ## Where things are
 `run.py` entry | `studio/pipeline.py` commands and gates | `studio/director.py` builds the scene | `studio/hero.py` Wren rig | `studio/face.py` face system |

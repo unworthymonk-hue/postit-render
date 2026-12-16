@@ -171,8 +171,8 @@ class Face:
 
     def _details(self):
         s = self.s
-        core.mesh("nose", core.superellipsoid(0.017, 0.016, 0.016), core.toon(P["skin_shade"], rim=0.8),
-                  self.parent, s.at(0, -0.048, 0.003), line=0.0025)
+        core.mesh("nose", core.superellipsoid(0.021, 0.02, 0.021), core.toon(P["skin_shade"], rim=0.8),
+                  self.parent, s.at(0, -0.048, 0.006), line=0.0028)
         for side in (-1, 1):
             self.part("blush", s.patch(ellipse(side * 0.13, MZ + 0.033, 0.026, 0.013), 0.0012),
                       core.toon(P["blush"]))

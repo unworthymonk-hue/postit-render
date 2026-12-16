@@ -97,12 +97,16 @@ def still(scene, cam, frame, path):
     bpy.ops.render.render(write_still=True)
 
 
-def video(scene, path, kind):
+def video_settings(scene, kind):
     _size(scene, kind)
     core.set_media(scene, "VIDEO")
     f = scene.render.ffmpeg
     f.format, f.codec, f.constant_rate_factor = "MPEG4", "H264", "HIGH"
     f.audio_codec, f.audio_bitrate = "AAC", 192
+
+
+def video(scene, path, kind):
+    video_settings(scene, kind)
     scene.render.filepath = str(path)
     w, h = C.SIZES[kind]
     print(f"  rendering {path.name}: {w}x{h}, {scene.frame_end} frames")
@@ -176,6 +180,8 @@ def cmd_preview(name):
     if blend.exists() and manifest.get("blend") and sha(blend) != manifest["blend"]:
         blend = folder / "scene_rebuilt.blend"
         print("  Your edited scene.blend is untouched. A fresh copy was saved as scene_rebuilt.blend")
+    video_settings(ctx["scene"], "final")                   # so Render Animation in Blender gives a 1080x1920 video with sound
+    ctx["scene"].render.filepath = f"//{name}_from_blender.mp4"
     bpy.context.preferences.filepaths.save_version = 0      # no .blend1 clutter
     bpy.ops.wm.save_as_mainfile(filepath=str(blend))
     out = folder / "preview"

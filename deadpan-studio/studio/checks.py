@@ -29,6 +29,10 @@ def run(ctx):
                     hit, _, _, _, ob, _ = scene.ray_cast(dg, eye + ray * 0.75, ray, distance=max(0.0, dist - 0.78))
                     if hit and ob.get("owner") not in (who, "fx"):
                         problems.append(f"{tag}: the {who}'s face is hidden behind '{ob.name}'")
+            if shot["camera"] in ("monster_close", "monster_low"):
+                span = _screen_span("hero", scene, cam, dg)
+                if span and span[1] > 0.0 and span[0] < 1.0:
+                    problems.append(f"{tag}: Wren is half in frame (nudge the camera or use another preset)")
             paddle = ctx["hero"].paddle_parts[1]
             if "hero" in SUBJECTS[shot["camera"]] and not paddle.hide_render:
                 ev = paddle.evaluated_get(dg)
@@ -37,6 +41,19 @@ def run(ctx):
                     problems.append(f"{tag}: the paddle is cut off by the frame edge (use hero_medium or two)")
     scene.frame_set(1)
     return sorted(set(problems))
+
+
+def _screen_span(owner, scene, cam, dg):
+    """Left and right screen edge (0-1) of everything visible that belongs to one character."""
+    xs = []
+    for ob in bpy.data.objects:
+        if ob.get("owner") == owner and ob.type == "MESH" and not ob.hide_viewport:
+            ev = ob.evaluated_get(dg)
+            for c in ev.bound_box:
+                co = world_to_camera_view(scene, cam, ev.matrix_world @ Vector(c))
+                if co.z > 0:
+                    xs.append(co.x)
+    return (min(xs), max(xs)) if xs else None
 
 
 def outline_report(ctx, name="head"):

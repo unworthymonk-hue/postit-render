@@ -10,6 +10,7 @@ from .config import CAPTION
 
 PRESETS = ("hero_close", "hero_medium", "monster_close", "monster_low", "two", "wide", "ots_hero", "high")
 CAPTION_DIST = 0.6
+LOW_H, LOW_Z = 1.2, 0.14        # monster_low: framing height (x close-up height) and camera height
 
 
 def _front(deg):
@@ -17,7 +18,7 @@ def _front(deg):
     return Vector((math.sin(r), -math.cos(r), 0))
 
 
-def frame_shot(preset, hero, monster):
+def frame_shot(preset, hero, monster, paddle_up=False):
     """Returns (look-at point, camera position, lens in mm)."""
     h, m = hero.face_rest(), monster.face_rest()
     mid = (h + m) / 2
@@ -33,12 +34,12 @@ def frame_shot(preset, hero, monster):
     if preset == "monster_close":
         return place(m_close, _front(monster.yaw * 0.7), 55, monster.close_h)
     if preset == "monster_low":
-        target, pos, lens = place(m_close + Vector((0, 0, 0.1)), _front(monster.yaw * 0.5), 32, monster.close_h * 1.35)
-        pos.z = 0.22
+        target, pos, lens = place(m_close + Vector((0, 0, 0.1)), _front(monster.yaw * 0.5), 32, monster.close_h * LOW_H)
+        pos.z = LOW_Z
         return target, pos, lens
     if preset == "two":
-        left, right = hero.pos.x - 0.5, monster.pos.x + 0.5      # include the paddle and the claws
-        height = max(3.0, (right - left) * 1.12 / 0.5625)
+        left, right = hero.pos.x - (0.52 if paddle_up else 0.36), monster.pos.x + 0.46   # paddle and claws
+        height = max(2.9, (right - left) * 1.06 / 0.5625)
         return place(Vector(((left + right) / 2, mid.y, 0.6)), _front(0), 40, height, 0.15)
     if preset == "wide":
         return place(Vector((0.05, 0.3, 0.85)), _front(-8), 32, 4.8, 0.3)
@@ -53,8 +54,8 @@ def frame_shot(preset, hero, monster):
     raise ValueError(f"unknown camera '{preset}'. Choose from: {', '.join(PRESETS)}")
 
 
-def make(index, shot, hero, monster, first, last, shake_frames, rng):
-    target, pos, lens = frame_shot(shot["camera"], hero, monster)
+def make(index, shot, hero, monster, first, last, shake_frames, rng, paddle_up=False):
+    target, pos, lens = frame_shot(shot["camera"], hero, monster, paddle_up)
     data = bpy.data.cameras.new(f"shot{index + 1:02d}_{shot['camera']}")
     data.lens, data.sensor_fit, data.sensor_height, data.clip_start = lens, "VERTICAL", 32, 0.05
     cam = bpy.data.objects.new(data.name, data)
