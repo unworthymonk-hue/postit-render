@@ -1,0 +1,196 @@
+{
+ "meta": {
+  "title": "Under the bed",
+  "set": "bedroom",
+  "monster": "shade",
+  "fps": 30,
+  "duration": 10.0,
+  "audio": "voice.wav",
+  "plate": null,
+  "seed": 7
+ },
+ "lines": [
+  {
+   "start": 0.4,
+   "end": 2.6,
+   "who": "SHADE",
+   "text": "I have lived under your *bed.*"
+  },
+  {
+   "start": 4.0,
+   "end": 5.5,
+   "who": "WREN",
+   "text": "Do you pay *rent?*"
+  },
+  {
+   "start": 6.0,
+   "end": 7.3,
+   "who": "SHADE",
+   "text": "*RENT?!*"
+  },
+  {
+   "start": 8.2,
+   "end": 9.6,
+   "who": "WREN",
+   "text": "*One* out of ten."
+  }
+ ],
+ "shots": [
+  {
+   "start": 0.0,
+   "end": 2.8,
+   "camera": "monster_low",
+   "push": 1.12,
+   "beats": [
+    {
+     "t": 0.0,
+     "who": "hero",
+     "do": "deadpan"
+    },
+    {
+     "t": 0.0,
+     "who": "monster",
+     "do": "sleep"
+    },
+    {
+     "t": 0.2,
+     "who": "monster",
+     "do": "wake"
+    },
+    {
+     "t": 0.0,
+     "who": "hero",
+     "do": "look_monster"
+    },
+    {
+     "t": 0.15,
+     "who": "monster",
+     "do": "lean_in"
+    },
+    {
+     "t": 0.3,
+     "who": "monster",
+     "do": "arms_rest"
+    }
+   ]
+  },
+  {
+   "start": 2.8,
+   "end": 3.88,
+   "camera": "hero_close",
+   "push": 1.07,
+   "beats": [
+    {
+     "t": 0.0,
+     "who": "hero",
+     "do": "look_camera"
+    },
+    {
+     "t": 0.0,
+     "who": "hero",
+     "do": "deadpan"
+    },
+    {
+     "t": 0.35,
+     "who": "hero",
+     "do": "blink"
+    },
+    {
+     "t": 0.7,
+     "who": "hero",
+     "do": "eyes_right"
+    }
+   ]
+  },
+  {
+   "start": 3.88,
+   "end": 5.88,
+   "camera": "hero_medium",
+   "push": 1.07,
+   "beats": [
+    {
+     "t": 0.0,
+     "who": "monster",
+     "do": "lean_back"
+    },
+    {
+     "t": 0.0,
+     "who": "hero",
+     "do": "head_reset"
+    },
+    {
+     "t": 0.0,
+     "who": "hero",
+     "do": "look_camera"
+    },
+    {
+     "t": 0.0,
+     "who": "hero",
+     "do": "deadpan"
+    }
+   ]
+  },
+  {
+   "start": 5.88,
+   "end": 8.08,
+   "camera": "monster_close",
+   "push": 1.12,
+   "beats": [
+    {
+     "t": 0.0,
+     "who": "hero",
+     "do": "look_monster"
+    },
+    {
+     "t": 0.15,
+     "who": "monster",
+     "do": "lean_in"
+    },
+    {
+     "t": 0.3,
+     "who": "monster",
+     "do": "arms_rest"
+    }
+   ]
+  },
+  {
+   "start": 8.08,
+   "end": 10.0,
+   "camera": "hero_medium",
+   "push": 1.07,
+   "beats": [
+    {
+     "t": 0.0,
+     "who": "monster",
+     "do": "lean_back"
+    },
+    {
+     "t": 0.0,
+     "who": "hero",
+     "do": "look_monster"
+    },
+    {
+     "t": 0.05,
+     "who": "hero",
+     "do": "judging"
+    },
+    {
+     "t": 0.02,
+     "who": "hero",
+     "do": "headlamp_on"
+    },
+    {
+     "t": 0.27,
+     "who": "hero",
+     "do": "paddle",
+     "value": "1/10"
+    },
+    {
+     "t": 0.92,
+     "who": "monster",
+     "do": "slump"
+    }
+   ]
+  }
+ ]
+}

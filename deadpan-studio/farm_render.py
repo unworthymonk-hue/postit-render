@@ -1,6 +1,7 @@
-"""Farm chunk renderer: build demo scene, render frame range as PNGs.
+"""Farm chunk renderer: build underbed scene, render frame range as PNGs.
 Usage: blender -b --factory-startup -P farm_render.py -- --frames S E --out OUT
-Preview override: 540x960, 4 samples (demo config is 720x1280/32)."""
+Preview override: 540x960, 4 samples. Voice is placeholder blips, synthesized
+on-farm from shotlist lines (same as demo); parent muxes supplied voice.wav."""
 import json
 import sys
 from pathlib import Path
@@ -19,16 +20,15 @@ if not out.is_absolute():
 frames_dir = out / "frames"
 frames_dir.mkdir(parents=True, exist_ok=True)
 
-folder = ROOT / "projects" / "demo"
+folder = ROOT / "projects" / "underbed"
 folder.mkdir(parents=True, exist_ok=True)
-shotlist = json.loads((ROOT / "demo" / "shotlist.json").read_text(encoding="utf-8"))
+shotlist = json.loads((folder / "shotlist.json").read_text(encoding="utf-8"))
 sfx = []
 for s in shotlist["shots"]:
     for b in s["beats"]:
         if b["do"] in ("headlamp_on", "paddle"):
             sfx.append((s["start"] + b["t"], "click" if b["do"] == "headlamp_on" else "ding"))
 audio.synth(folder / "voice.wav", shotlist["lines"], shotlist["meta"]["duration"], sfx)
-(folder / "shotlist.json").write_text(json.dumps(shotlist, indent=1), encoding="utf-8")
 
 ctx = director.build(shotlist, folder)
 scene = ctx["scene"]
@@ -43,4 +43,4 @@ scene.frame_start, scene.frame_end = fstart, fend
 scene.render.filepath = str(frames_dir / "f_")
 scene.render.image_settings.file_format = "PNG"
 bpy.ops.render.render(animation=True)
-print(f"deadpan frames {fstart}-{fend}: {len(list(frames_dir.glob('f_*.png')))}")
+print(f"deadpan underbed frames {fstart}-{fend}: {len(list(frames_dir.glob('f_*.png')))}")
