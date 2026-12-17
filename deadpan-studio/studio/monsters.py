@@ -4,7 +4,7 @@ import math
 from mathutils import Vector
 
 from . import config as C
-from . import core, face
+from . import core, face, roster
 
 LEANS = {"neutral": (0, 0), "lean_in": (0.16, -0.10), "lean_back": (-0.12, 0.05), "slump": (0.08, 0.06)}
 POSES = {   # shoulder swing, shoulder spread (None = rest), elbow swing, elbow spread
@@ -110,6 +110,7 @@ class Vendor(Monster):
     base_z = 0.15
     face_local = (0, -0.3, 1.24)
     close_z, close_h = 0.72, 1.85
+    top = 1.65
     rest_spread = 0.22
     MOODS = {"awake": (1.15, 0.06, 0.0), "sleep": (0.05, 0.205, 0.0),
              "angry": (1.6, 0.115, 0.42), "sad": (0.45, 0.115, -0.35)}
@@ -196,83 +197,122 @@ class Vendor(Monster):
             t, sign = t + 1.2, -sign
 
 
-class Shade(Monster):
-    """A tall shadow with a too-wide grin."""
-    kind = "SHADE"
+class Creature(Monster):
+    """A configurable monster: body, head, eyes, crown, arms and teeth all come from a spec (studio/roster.py)."""
     home = ((0.52, 0.14, 0.0), -24)
-    base_z = 0.52
-    face_local = (0, -0.22, 0.98)
-    close_z, close_h = 1.42, 1.1
-    rest_spread = 0.16
     MOODS = {"awake": 0, "sleep": 1, "angry": 2, "sad": 3}
     LIDS = {"closed": (1.02, 0.0), "angry": (0.45, 0.9), "sad": (0.45, -0.9)}
     GLOW = {"awake": 1.3, "sleep": 0.05, "angry": 1.9, "sad": 0.5}
 
+    def __init__(self, tl, name):
+        self.name, self.spec = name, roster.spec_for(name)
+        self.kind = name.upper()
+        k = self.k = self.spec["scale"]
+        self.ta, self.tb, self.tc = (v * k for v in self.spec["torso"])
+        self.ha, self.hb, self.hc = (v * k for v in self.spec["head"])
+        self.hip = self.spec["legs"] * k + 0.08 * k
+        self.base_z = self.hip - 0.01 * k
+        self.head_pivot = 2 * self.tc - 0.04 * k
+        self.head_cz = self.hc - 0.02 * k
+        self.rest_spread = 0.16
+        self.eye_z, self.mouth_z0 = 0.1 * self.hc, -0.475 * self.hc          # relative to the head centre
+        centre = self.base_z + self.head_pivot + self.head_cz
+        eyes_z, mouth_z = centre + self.eye_z, centre + self.mouth_z0
+        self.face_local = (0, -self.hb * 1.1, self.head_pivot + self.head_cz + self.eye_z)
+        self.top = centre + self.hc * (1 + {"horns": 0.75, "antennae": 1.8}.get(self.spec["crown"], 0.0))
+        self.close_h = max(1.1, (eyes_z - mouth_z) / 0.52)                   # keeps eyes and mouth inside the caption-safe area
+        self.close_z = min((eyes_z + mouth_z) / 2, mouth_z + 0.145 * self.close_h)
+        super().__init__(tl)
+
+    def _eyes(self):
+        s, ha, hc, e, z = self.spec, self.ha, self.hc, self.spec["eye_size"], self.eye_z
+        if s["eyes"] == 1:
+            return [(0.0, z, 0.46 * ha * e, 0.4 * hc * e)]
+        two = [(sx * 0.354 * ha, z, 0.23 * ha * e, 0.2 * hc * e) for sx in (-1, 1)]
+        return two if s["eyes"] == 2 else two + [(0.0, z + 0.62 * hc, 0.15 * ha * e, 0.13 * hc * e)]
+
+    def _crown(self, skin, claw):
+        kind, k, ha, hb, hc, cz = self.spec["crown"], self.k, self.ha, self.hb, self.hc, self.head_cz
+        for s in (-1, 1):
+            if kind == "horns":
+                pts = [(s * 0.54 * ha, 0, cz + 0.75 * hc), (s * 0.83 * ha, 0, cz + 1.25 * hc),
+                       (s * 0.79 * ha, -0.15 * ha, cz + 1.7 * hc)]
+                core.mesh("c_horn", core.tube(pts, [0.045 * k, 0.03 * k, 0.006 * k], 8), claw, self.head, line=0.005)
+            elif kind == "antennae":
+                pts = [(s * 0.3 * ha, 0, cz + 0.9 * hc), (s * 0.5 * ha, 0.05 * ha, cz + 1.9 * hc),
+                       (s * 0.35 * ha, -0.1 * ha, cz + 2.7 * hc)]
+                core.mesh("c_antenna", core.tube(pts, [0.016 * k, 0.012 * k, 0.008 * k], 8), claw, self.head, line=0.004)
+                core.mesh("c_bulb", core.superellipsoid(0.03 * k, 0.03 * k, 0.03 * k), self.eye_mat, self.head, pts[-1])
+            elif kind == "ears":
+                ear = core.mesh("c_ear", core.superellipsoid(0.5 * ha, 0.09 * ha, 0.85 * hc), skin, self.head,
+                                (s * 1.18 * ha, 0.1 * hb, cz + 0.2 * hc), line=C.OUTLINE)
+                ear.rotation_euler.z = s * 0.55
+
     def build(self):
-        self.shadow(0.42, 0.3)
+        s, k, ta, tb, tc, ha, hb, hc = self.spec, self.k, self.ta, self.tb, self.tc, self.ha, self.hb, self.hc
+        self.shadow(2.1 * ta, 2.0 * tb)
         B = self.body
-        skin, claw = core.toon("#2B2242", rim=1.7), core.toon("#DAD3EA")
-        for s in (-1, 1):
-            core.mesh("s_leg", core.capsule(0.045, 0.45), skin, self.root, (s * 0.11, 0, 0.53), line=C.OUTLINE)
-            core.mesh("s_foot", core.superellipsoid(0.07, 0.12, 0.035, 3), skin, self.root,
-                      (s * 0.11, -0.04, 0.035), line=C.OUTLINE)
-        core.mesh("s_torso", core.superellipsoid(0.2, 0.15, 0.42, 2.4), skin, B, (0, 0, 0.38), line=C.OUTLINE)
-        self.head = core.empty("CTRL_head", B, (0, 0, 0.8))
-        hc = 0.18
-        core.mesh("s_head", core.superellipsoid(0.24, 0.2, 0.2, 2.3, 44, 30), skin, self.head, (0, 0, hc),
-                  line=C.OUTLINE)
-        for s in (-1, 1):
-            core.mesh("s_horn", core.tube([(s * 0.13, 0, hc + 0.15), (s * 0.2, 0, hc + 0.25),
-                                           (s * 0.19, -0.03, hc + 0.34)], [0.045, 0.03, 0.006], 8), claw,
-                      self.head, line=0.005)
-        surf = face.Surface(0.24, 0.2, 0.2, 2.3, (0, 0, hc))
-        self.eye_mat = core.flat("#F7F2A6", 1.3, unique=True)
+        skin, claw, ink = core.toon(s["skin"], rim=s["rim"]), core.toon(s["claw"]), core.flat(C.INK)
+        self.eye_mat = core.flat(s["glow"], 1.3, unique=True)
         self.glow_socket = core.strength_of(self.eye_mat)
-        self.lid_keys = {k: [] for k in self.LIDS}
-        ink = core.flat(C.INK)
-        for s in (-1, 1):
-            cx, kw = s * 0.085, dict(cz=0.02, rx=0.055, rz=0.04, side=s)
-            core.mesh("s_eye", surf.patch(face.ellipse(cx, 0.02, 0.055, 0.04), 0.004), self.eye_mat, self.head)
-            core.mesh("s_slit", surf.patch(face.ellipse(cx - 0.01, 0.02, 0.009, 0.032, 14), 0.006, 3), ink,
-                      self.head)
-            lid = core.mesh("s_lid", surf.grid(face.lid_rows(cx, 0.0, **kw), 0.008), skin, self.head)
+        for side in (-1, 1):
+            core.mesh("c_leg", core.capsule(0.045 * k, s["legs"] * k), skin, self.root, (side * 0.55 * ta, 0, self.hip),
+                      line=C.OUTLINE)
+            core.mesh("c_foot", core.superellipsoid(0.07 * k, 0.12 * k, 0.035 * k, 3), skin, self.root,
+                      (side * 0.55 * ta, -0.04 * k, 0.035 * k), line=C.OUTLINE)
+        core.mesh("c_torso", core.superellipsoid(ta, tb, tc, 2.4), skin, B, (0, 0, tc - 0.04 * k), line=C.OUTLINE)
+        self.head = core.empty("CTRL_head", B, (0, 0, self.head_pivot))
+        core.mesh("c_head", core.superellipsoid(ha, hb, hc, 2.3, 44, 30), skin, self.head, (0, 0, self.head_cz),
+                  line=C.OUTLINE)
+        self._crown(skin, claw)
+        surf = face.Surface(ha, hb, hc, 2.3, (0, 0, self.head_cz))
+        self.lid_keys = {name: [] for name in self.LIDS}
+        for cx, cz, rx, rz in self._eyes():
+            core.mesh("c_eye", surf.patch(face.ellipse(cx, cz, rx, rz), 0.004), self.eye_mat, self.head)
+            prx, prz, shift = (0.16 * rx, 0.8 * rz, -0.18 * rx) if s["pupil"] == "slit" else (0.45 * rx, 0.6 * rz, -0.15 * rx)
+            core.mesh("c_pupil", surf.patch(face.ellipse(cx + shift, cz, prx, prz, 14), 0.006, 3), ink, self.head)
+            kw = dict(cz=cz, rx=rx, rz=rz, side=-1 if cx < 0 else 1)
+            lid = core.mesh("c_lid", surf.grid(face.lid_rows(cx, 0.0, **kw), 0.008), skin, self.head)
             for name, (amount, slant) in self.LIDS.items():
                 self.lid_keys[name].append(face.add_shape(
-                    lid, name, surf.grid(face.lid_rows(cx, amount, slant=slant, **kw), 0.008)[0]))
-        tooth = core.flat("#F4F0E4")
-        z0 = -0.095
+                    lid, name, surf.grid(face.lid_rows(cx, amount, slant=slant if cx else 0.0, **kw), 0.008)[0]))
+        tooth, z0, tip = core.flat("#F4F0E4"), self.mouth_z0, s["teeth"] * k
 
-        def teeth(half, top, bottom, tip):
+        def teeth(half, top, bottom, length):
+            if length <= 0:
+                return []
             xs = [-half + 2 * half * i / 12 for i in range(13)]
-            up = surf.grid([[(x, top) for x in xs], [(x, top - (tip if i % 2 else 0.004)) for i, x in enumerate(xs)]], 0.0075)
-            low = surf.grid([[(x, bottom + (tip if i % 2 else 0.004)) for i, x in enumerate(xs)], [(x, bottom) for x in xs]], 0.0075)
-            return [core.mesh("s_up", up, tooth, self.head), core.mesh("s_low", low, tooth, self.head)]
+            up = surf.grid([[(x, top) for x in xs], [(x, top - (length if i % 2 else 0.004 * k)) for i, x in enumerate(xs)]], 0.0075)
+            low = surf.grid([[(x, bottom + (length if i % 2 else 0.004 * k)) for i, x in enumerate(xs)], [(x, bottom) for x in xs]], 0.0075)
+            return [core.mesh("c_up", up, tooth, self.head), core.mesh("c_low", low, tooth, self.head)]
 
-        zig = [(x / 1000, z0 + (0.012 if i % 2 else -0.004)) for i, x in enumerate(range(-120, 121, 20))]
+        zig = [((-0.5 + i / 12) * ha, z0 + (0.06 if i % 2 else -0.02) * hc) for i in range(13)]
+        w = 0.03 * hc
         self.mouths = {
-            "closed": [core.mesh("s_grin", surf.grid([[(x, z + 0.006) for x, z in zig], [(x, z - 0.006) for x, z in zig]], 0.005),
+            "closed": [core.mesh("c_grin", surf.grid([[(x, z + w) for x, z in zig], [(x, z - w) for x, z in zig]], 0.005),
                                  tooth, self.head)],
-            "open": [core.mesh("s_gap", surf.patch(face.ellipse(0, z0 - 0.012, 0.1, 0.045), 0.005), ink, self.head)]
-                    + teeth(0.085, z0 + 0.028, z0 - 0.052, 0.024),
-            "wide": [core.mesh("s_gap", surf.patch(face.ellipse(0, z0 - 0.02, 0.13, 0.068), 0.005), ink, self.head)]
-                    + teeth(0.11, z0 + 0.044, z0 - 0.086, 0.03)}
+            "open": [core.mesh("c_gap", surf.patch(face.ellipse(0, z0 - 0.06 * hc, 0.417 * ha, 0.225 * hc), 0.005), ink,
+                               self.head)] + teeth(0.354 * ha, z0 + 0.14 * hc, z0 - 0.26 * hc, tip),
+            "wide": [core.mesh("c_gap", surf.patch(face.ellipse(0, z0 - 0.1 * hc, 0.54 * ha, 0.34 * hc), 0.005), ink,
+                               self.head)] + teeth(0.458 * ha, z0 + 0.22 * hc, z0 - 0.43 * hc, tip * 1.25)}
         for name, obs in self.mouths.items():
             for ob in obs:
                 core.hide(ob, name != "closed")
-        for s in (-1, 1):
-            self.add_arm(s, (s * 0.23, 0, 0.66), 0.40, 0.38, 0.034, skin, claw)
-        core.light("POINT", "s_glow", "#B58CFF", 6, B, (0, -0.5, 0.9))
+        for side in (-1, 1):
+            self.add_arm(side, (side * (ta + 0.03 * k), 0, 2 * tc - 0.18 * k), s["arm"][0] * k, s["arm"][1] * k,
+                         s["arm"][2] * k, skin, claw)
+        core.light("POINT", "c_glow", s["light"], 6 * k * k, B, (0, -0.5 * k, 2.1 * tc))
+
+    @property
+    def glow(self):
+        return self.glow_socket
 
     def eyes(self, mood, t):
         self.tl.key(self.glow_socket, "default_value", self.GLOW[mood], t, 0.12)
         shown = {"sleep": "closed", "angry": "angry", "sad": "sad"}.get(mood)
         for name, keys in self.lid_keys.items():
-            for k in keys:
-                self.tl.key(k, "value", 1.0 if name == shown else 0.0, t, 0.12)
-
-    @property
-    def glow(self):
-        return self.glow_socket
+            for key in keys:
+                self.tl.key(key, "value", 1.0 if name == shown else 0.0, t, 0.12)
 
     def mouth(self, level, t):
         name = "closed" if level < 0.15 else "open" if level < 0.6 else "wide"
@@ -282,13 +322,15 @@ class Shade(Monster):
 
     def face_points(self, depsgraph):
         m = self.head.evaluated_get(depsgraph).matrix_world
-        return [m @ Vector(p) for p in ((-0.085, -0.23, 0.2), (0.085, -0.23, 0.2), (0, -0.23, 0.085))]
+        ex, y, z = (0.354 if self.spec["eyes"] > 1 else 0.06) * self.ha, -self.hb * 1.15, self.head_cz + self.eye_z
+        return [m @ Vector(p) for p in ((-ex, y, z), (ex, y, z), (0, y, self.head_cz + self.mouth_z0))]
 
     def idle(self, total, rng):
         t, up = 0.0, True
         while t < total:
-            self.tl.key(self.body, "location", self.base_z + (0.01 if up else 0.0), t, 1.0, 2)
+            self.tl.key(self.body, "location", self.base_z + (0.01 * self.k if up else 0.0), t, 1.0, 2)
             t, up = t + 1.1, not up
 
 
-MONSTERS = {"vendor": Vendor, "shade": Shade}
+def make(name, tl):
+    return Vendor(tl) if name.lower() == "vendor" else Creature(tl, name)

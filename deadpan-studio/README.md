@@ -1,7 +1,7 @@
 # Deadpan Studio
 
 Makes vertical (9:16) animated horror-comedy videos on **your own computer** with **Blender** (free).
-Original hero (Wren), two original monsters, rainy-street and bedroom sets, captions, lip-sync, rain, glow, outlines.
+Original hero (Wren), four original monsters (vending machine, shade, bogle, lurker) plus your own by a small JSON file, rainy-street and bedroom sets, your own backdrops, captions, lip-sync, rain, glow, outlines.
 Everything is code, so the same script and voiceover give the same video every time.
 
 ## 1. One-time setup
@@ -34,7 +34,14 @@ A full video needs **both** a timed script and its voiceover. See `templates/scr
 * **Pose the rig by hand:** open `projects/myvideo/scene.blend`, move the `CTRL_` objects, save, then use `acting myvideo --use-blend` and `final myvideo --use-blend`. Your edits are never overwritten.
 * **Look:** colors, outline, caption style, render size are in `studio/config.py`.
 
-## 5. Honest status
+## 5. Use it as an AI skill
+This folder is a ready skill. Zip it with the folder `deadpan-studio` at the top level (the supplied `deadpan-studio.zip` already is).
+* **Claude (web or desktop):** open Customize > Skills (claude.ai/customize/skills), add or upload a skill, choose the ZIP and switch it on. Code execution must be enabled.
+* **Claude Code:** copy the folder to `~/.claude/skills/deadpan-studio/`.
+* **Other AI tools:** paste `SKILL.md` as the instructions and attach the whole folder.
+Then give the AI your script and voiceover. It writes `script.txt`, checks it, and gives you the commands above. It does not render for you; you render on your PC.
+
+## 6. Honest status
 The code was run end to end (scenes, lip-sync, captions, audio, gates, framing and outline checks) on Blender 4.5, 5.2 and 5.3. Version 1.1 was tuned after a real render of the demo came back (see `CHANGES.md`).
 Nothing has been rendered where the code was written, so every new look is first judged on your PC. Send back preview pictures and say what looks wrong.
 

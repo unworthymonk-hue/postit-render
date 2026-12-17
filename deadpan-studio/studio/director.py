@@ -4,10 +4,10 @@ from pathlib import Path
 
 import bpy
 
-from . import audio, camera, core, sets
+from . import audio, camera, core, roster, sets
 from . import config as C
 from .hero import Hero
-from .monsters import MONSTERS
+from .monsters import make as make_monster
 
 
 def validate(shotlist):
@@ -28,8 +28,8 @@ def validate(shotlist):
         previous = s["end"]
     if shots and abs(previous - float(meta["duration"])) > 0.05:
         errors.append(f"the last shot ends at {previous:.2f} s but the video lasts {meta['duration']} s")
-    if meta.get("monster", "vendor").lower() not in MONSTERS:
-        errors.append(f"unknown monster '{meta.get('monster')}' (use {', '.join(MONSTERS)})")
+    if meta.get("monster", "vendor").lower() not in roster.monster_names():
+        errors.append(f"unknown monster '{meta.get('monster')}' (use {', '.join(roster.monster_names())})")
     return errors
 
 
@@ -51,7 +51,7 @@ def build(shotlist, project_dir):
     tl = core.Timeline(fps)
     sets.build(meta, project_dir, scene.frame_end, rng)
     hero = Hero(tl)
-    monster = MONSTERS[meta.get("monster", "vendor").lower()](tl)
+    monster = make_monster(meta.get("monster", "vendor"), tl)
     hero.aim_lamp_at(monster.face_empty)
     paddle_at = min((s["start"] + b.get("t", 0) for s in shots for b in s.get("beats", [])
                      if b["who"] == "hero" and b["do"] == "paddle"), default=None)

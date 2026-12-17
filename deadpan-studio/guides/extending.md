@@ -1,10 +1,23 @@
 # Extending the studio
 
-## A new monster (`studio/monsters.py`)
-Copy `Vendor` or `Shade` and set `kind`, `home` (position, turn), `base_z`, `face_local` (eyes, in body space), `close_z`/`close_h` (close-up framing: centre height, visible height; keep the mouth above 30 percent of the frame so captions do not cover it), `rest_spread`, `MOODS`.
-Implement `build()` (use `core.toon`, `core.flat`, `core.mesh`, `core.superellipsoid`, `core.capsule`, `core.tube`, `core.disc`, `core.box`; `self.add_arm(...)` for arms; `face.Surface` for features on a curved head), `eyes(mood, t)`, `mouth(level, t)`, `face_points(depsgraph)`, `idle(total, rng)`.
-Register it in `MONSTERS`, then add its speaker name to `SPEAKERS` and `MONSTERS` in `studio/script_io.py`. Run `check` on a script that uses it.
-Give every new monster: a silhouette readable at thumbnail size, one glowing or accent-colored feature, and a mouth that clearly opens.
+## A new monster with no code (recommended)
+Copy `monsters/_template.json` to `monsters/NAME.json` and change the values; the file name is the monster's name and its speaker name in uppercase.
+
+| field | meaning |
+|---|---|
+| `skin`, `claw`, `glow`, `light` | body color, claw/horn color, eye glow color, color of the light it casts (`#RRGGBB`) |
+| `scale` | 0.6 to 1.6 |
+| `torso`, `head` | half-sizes x, y, z in metres (torso 0.08-0.8, head 0.1-0.5) |
+| `legs` | leg length 0.15 to 0.9 |
+| `arm` | upper arm length, forearm length, arm radius |
+| `eyes`, `eye_size`, `pupil` | 1 to 3 eyes, 0.6 to 1.8, `slit` or `round` |
+| `crown` | `horns`, `antennae`, `ears` or `none` |
+| `teeth` | tooth length 0 to 0.05 (0 = no teeth), `rim` 0 to 3 |
+
+Check it without Blender: `python scripts/check_script.py --check-monster NAME`. Then use `# monster: NAME` and the speaker `NAME` in the script, run `check`, and look at the preview. Built-in examples: `shade`, `bogle`, `lurker`.
+
+## A new monster in code (advanced, easy to get wrong without rendering)
+Copy `Vendor` in `studio/monsters.py`; set `kind`, `home`, `base_z`, `face_local`, `close_z`/`close_h` (keep the mouth above 30 percent of the frame), `top`, `MOODS`; implement `build()`, `eyes(mood, t)`, `mouth(level, t)`, `face_points(depsgraph)`, `idle(total, rng)`. Add the name to `make()` and `roster.monster_names()`.
 
 ## A new location (`studio/sets.py`)
 Write `_name(frames, rng)` that calls `_world(color)` and builds floor, back wall and set dressing behind the characters (they stand near y=0, camera in front at negative y; keep dressing within about 3 m of the middle).

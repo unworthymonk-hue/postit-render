@@ -1,5 +1,11 @@
 # Changes
 
+## 1.2
+* Spec-driven creatures: four monsters (`vendor`, `shade`, `bogle`, `lurker`) and any number of your own from a small JSON file in `monsters/`; checked without Blender.
+* `scripts/check_script.py`: validates a script and shows the shot plan without Blender, converts an SRT into a script, checks monster specs.
+* New `guides/style_bible.md` (the locked look) and `guides/episode_writing.md`; SKILL.md rewritten as the final instruction layer with a consistency lock.
+* The auto-director never cuts to the same camera twice in a row; wide and two-shots allow for tall monsters.
+
 ## 1.1 (after the first real render of the demo)
 * Wren is moved off-screen in monster-only shots, so he is never half-cropped at the frame edge.
 * Two-shots are tighter (characters about 40 percent bigger); the paddle's extra width is only allowed once the paddle is up.

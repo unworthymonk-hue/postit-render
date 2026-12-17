@@ -55,7 +55,7 @@ def load(name):
 def fingerprint(folder, shotlist, use_blend=False):
     """Changes whenever the shot list, voice, backdrop, studio code or (optionally) the .blend changes."""
     h = hashlib.sha256()
-    files = [folder / "shotlist.json"] + sorted((ROOT / "studio").glob("*.py"))
+    files = [folder / "shotlist.json"] + sorted((ROOT / "studio").glob("*.py")) + sorted((ROOT / "monsters").glob("*.json"))
     files += [folder / shotlist["meta"][k] for k in ("audio", "plate") if shotlist["meta"].get(k)]
     if use_blend:
         files.append(folder / "scene.blend")
@@ -153,7 +153,7 @@ def cmd_new(name, script, voice):
     if plate:
         shutil.copy(plate, folder / ("plate" + plate.suffix.lower()))
     duration = round(max(seconds, lines[-1]["end"] + 0.4), 3)
-    monster = next((L["who"] for L in lines if L["who"] in script_io.MONSTERS), meta.get("monster", "vendor")).lower()
+    monster = next((L["who"] for L in lines if L["who"] in script_io.monsters()), meta.get("monster", "vendor")).lower()
     shotlist = {"meta": {"title": meta.get("title", name), "set": meta.get("set", "street").lower(),
                          "monster": monster, "fps": C.FPS, "duration": duration,
                          "audio": "voice" + voice.suffix.lower(),

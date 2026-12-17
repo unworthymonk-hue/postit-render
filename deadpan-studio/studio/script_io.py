@@ -4,8 +4,17 @@ import re
 from collections import Counter
 from pathlib import Path
 
-SPEAKERS = ("WREN", "NARRATOR", "VENDOR", "SHADE")
-MONSTERS = ("VENDOR", "SHADE")
+from . import roster
+
+
+def monsters():
+    return tuple(n.upper() for n in roster.monster_names())
+
+
+def speakers():
+    return ("WREN", "NARRATOR") + monsters()
+
+
 SETS = ("street", "bedroom", "plate")
 LINE = re.compile(r"^\s*([\d:.,]+)\s*(?:-->|-|–|—)\s*([\d:.,]+)\s*\|\s*([A-Za-z]+)\s*\|\s*(.+?)\s*$")
 
@@ -26,7 +35,7 @@ def parse(path):
         if s.startswith("#"):
             m = re.match(r"#\s*([a-z]+)\s*:\s*(.+)", s, re.I)
             if m:
-                meta[m[1].lower()] = m[2].strip()
+                meta[m[1].lower()] = re.sub(r"\s{2,}\(.*$", "", m[2]).strip()      # "street   (street | bedroom)" -> "street"
             continue
         m = LINE.match(s)
         if not m:
@@ -45,19 +54,19 @@ def validate(meta, lines, audio_seconds):
         errors.append("the script has no timed lines")
     previous = 0.0
     for i, L in enumerate(lines, 1):
-        if L["who"] not in SPEAKERS:
-            errors.append(f"line {i}: unknown speaker {L['who']} (use {', '.join(SPEAKERS)})")
+        if L["who"] not in speakers():
+            errors.append(f"line {i}: unknown speaker {L['who']} (use {', '.join(speakers())})")
         if L["end"] - L["start"] < 0.2:
             errors.append(f"line {i}: must end at least 0.2 s after it starts")
         if L["start"] < previous - 0.05:
             errors.append(f"line {i}: overlaps the line before it")
         previous = max(previous, L["end"])
-    used = sorted({L["who"] for L in lines if L["who"] in MONSTERS})
+    used = sorted({L["who"] for L in lines if L["who"] in monsters()})
     if len(used) > 1:
         errors.append("one monster per video, but the script uses " + " and ".join(used))
     wanted = meta.get("monster", "").upper()
-    if wanted and wanted not in MONSTERS:
-        errors.append(f"unknown monster '{wanted}' (use {', '.join(m.lower() for m in MONSTERS)})")
+    if wanted and wanted not in monsters():
+        errors.append(f"unknown monster '{wanted}' (use {', '.join(m.lower() for m in monsters())})")
     elif wanted and used and wanted != used[0]:
         errors.append(f"'# monster: {wanted.lower()}' does not match the speaker {used[0]}")
     place = meta.get("set", "street").lower()
@@ -80,6 +89,7 @@ CYCLE = {"monster": ["monster_low", "monster_close", "ots_hero", "two"],
 
 def direct(meta, lines, total):
     """A sensible first cut: change shot on every line, give pauses a reaction shot."""
+    mons = monsters()
     cuts, previous_end = [], None
     for L in lines:
         begin = max(0.0, L["start"] - 0.12)
@@ -105,9 +115,16 @@ def direct(meta, lines, total):
         segments += [(a + (b - a) * p / parts, a + (b - a) * (p + 1) / parts, who) for p in range(parts)]
     used, shots = Counter(), []
     for n, (a, b, who) in enumerate(segments):
-        key = "monster" if who in MONSTERS else who
+        key = "monster" if who in mons else who
         cam = CYCLE[key][used[key] % len(CYCLE[key])]
         used[key] += 1
+        for _ in range(len(CYCLE[key])):                  # a cut to the same framing looks like a mistake
+            if not shots or cam != shots[-1]["camera"]:
+                break
+            cam = CYCLE[key][used[key] % len(CYCLE[key])]
+            used[key] += 1
+        if shots and cam == shots[-1]["camera"]:
+            cam = "hero_medium" if cam != "hero_medium" else "two"
         beats = []
 
         def beat(actor, do, t=0.0, value=None):
@@ -115,7 +132,7 @@ def direct(meta, lines, total):
 
         if n == 0:
             beat("hero", "deadpan")
-            if who in MONSTERS:
+            if who in mons:
                 beat("monster", "sleep")
                 beat("monster", "wake", 0.2)
         if key == "monster":

@@ -39,10 +39,10 @@ def frame_shot(preset, hero, monster, paddle_up=False):
         return target, pos, lens
     if preset == "two":
         left, right = hero.pos.x - (0.52 if paddle_up else 0.36), monster.pos.x + 0.46   # paddle and claws
-        height = max(2.9, (right - left) * 1.06 / 0.5625)
+        height = max(2.9, (right - left) * 1.06 / 0.5625, (monster.top + 0.15 - 0.6) / 0.44)
         return place(Vector(((left + right) / 2, mid.y, 0.6)), _front(0), 40, height, 0.15)
     if preset == "wide":
-        return place(Vector((0.05, 0.3, 0.85)), _front(-8), 32, 4.8, 0.3)
+        return place(Vector((0.05, 0.3, 0.85)), _front(-8), 32, max(4.8, (monster.top + 0.2 - 0.85) / 0.44), 0.3)
     if preset == "ots_hero":
         away = Vector((h.x - m.x, h.y - m.y, 0)).normalized()
         pos = h + away * 0.8 + Vector((0, -0.6, 0.22))

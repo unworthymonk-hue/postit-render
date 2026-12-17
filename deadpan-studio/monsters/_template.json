@@ -1,0 +1,17 @@
+{
+  "skin": "#2B2242",
+  "claw": "#DAD3EA",
+  "glow": "#F7F2A6",
+  "light": "#B58CFF",
+  "rim": 1.7,
+  "scale": 1.0,
+  "torso": [0.2, 0.15, 0.42],
+  "head": [0.24, 0.2, 0.2],
+  "legs": 0.45,
+  "arm": [0.4, 0.38, 0.034],
+  "eyes": 2,
+  "eye_size": 1.0,
+  "pupil": "slit",
+  "crown": "horns",
+  "teeth": 0.024
+}

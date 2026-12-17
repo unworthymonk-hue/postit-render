@@ -1,16 +1,17 @@
 # Timed script. One line per spoken line:   start - end | SPEAKER | words
 # Times are seconds (12.5) or minutes:seconds (0:12.5) and must match your voiceover file.
 # Put *stars* around words that should flash red in the captions.
+# set = street, bedroom or plate (plate needs a line  # plate: backdrop.png  with a 9:16 image next to this script).
+# monster = vendor, shade, bogle, lurker, or the name of a file in monsters/. One monster per video.
+# punchline = Wren raises a score paddle on his last line. Write none to turn it off.
+# Speakers: WREN (the hero), the monster's name in capitals, NARRATOR (voice only).
 
 # title: My first episode
-# set: street              (street | bedroom | plate)
-# monster: vendor          (vendor | shade)
-# punchline: 2/10          (Wren raises a score paddle on his last line. Write none to turn it off.)
-# plate: backdrop.png      (only for set: plate. A 9:16 image next to this script.)
+# set: street
+# monster: vendor
+# punchline: 2/10
 
 0:00.40 - 0:02.50 | VENDOR   | Insert. One. *SOUL.*
 0:04.20 - 0:05.60 | WREN     | Do you take *coupons?*
 0:06.10 - 0:07.40 | VENDOR   | *COUPONS?!*
 0:08.20 - 0:09.60 | WREN     | *Two* out of ten.
-
-# Speakers: WREN (the hero), VENDOR or SHADE (the monster; one per video), NARRATOR (voice only).

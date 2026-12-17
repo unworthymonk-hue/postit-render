@@ -13,7 +13,7 @@ Moves ease in about 0.15 to 0.3 s. Leave at least 0.3 s between big moves; still
 
 Wren blinks and breathes by himself. Lip-sync is automatic from the voiceover.
 
-## Monster
+## Monster (every monster, including your own specs)
 `neutral`, `lean_in`, `lean_back`, `throw_up`, `reach`, `arms_rest`, `slump`, `shake`, `wake` (eyes flicker on), `awake`, `sleep`, `angry`, `sad`
 
 ## Camera
