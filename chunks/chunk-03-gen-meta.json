@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 3,
+  "text": "You know. You hung it. You ease the iron loops up their pins. The top one sticks, just as he said it would. One good shove and the whole weight comes down into your hands. Along one edge there's a row of little cuts. Your father made one every birthday, with your back against the door and his thumb pressed hard into your hair.",
+  "words": 64,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 2.6,
+  "gen_s": 109.3,
+  "dur_s": 19.92,
+  "sr": 24000,
+  "raw": "chunk-03-raw.wav"
+}

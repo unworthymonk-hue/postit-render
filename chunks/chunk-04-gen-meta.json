@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 4,
+  "text": "Every year you'd ask him the same question. \"Am I as tall as you?\" He'd look you over very carefully. \"Next year.\" You lay the door beside him. He's already up on his elbows, trying to move himself across. Two women from the court behind your shop come in to help. Between the four of you, you draw him across on his blanket.",
+  "words": 63,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 2.0,
+  "gen_s": 87.6,
+  "dur_s": 19.04,
+  "sr": 24000,
+  "raw": "chunk-04-raw.wav"
+}

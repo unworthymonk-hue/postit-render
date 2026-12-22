@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 7,
+  "text": "They'll have to pull down houses to do it. Will wants to start with yours. The shop, the room you sleep in over it, the lot. Your roof isn't even smoking. You ask him to start at the other end. Will looks east. Men up there are coming down their ladders as fast as they can go. \"You can go with your father,\" Will says.",
+  "words": 65,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 2.9,
+  "gen_s": 2464.5,
+  "dur_s": 18.88,
+  "sr": 24000,
+  "raw": "chunk-07-raw.wav"
+}

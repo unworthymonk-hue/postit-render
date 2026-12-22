@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 13,
+  "text": "You take half a step to let her through. Will puts an arm across the doorway. \"Wait,\" he says. An old man's coming across the court in his bed. His daughter's got one end. The man Will sent in has the other. The bed won't fit through your back door. You know what to do about that. You've done it once already today.",
+  "words": 63,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 3.0,
+  "gen_s": 108.3,
+  "dur_s": 18.48,
+  "sr": 24000,
+  "raw": "chunk-13-raw.wav"
+}

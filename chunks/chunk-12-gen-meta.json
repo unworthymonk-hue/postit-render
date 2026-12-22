@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 12,
+  "text": "You tell them nobody's going back for goods. The woman looks past your shoulder at the chest holding the door open. \"What's in that box, then?\" You start to tell her what a man can earn with a good set of tools. Then you remember what she does for a living. You've seen her sitting up half the night sewing those blankets by candlelight.",
+  "words": 64,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 1.7,
+  "gen_s": 2365.2,
+  "dur_s": 17.92,
+  "sr": 24000,
+  "raw": "chunk-12-raw.wav"
+}

@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 16,
+  "text": "Through the smoke you can just make out the little glint of brass. You start up the lane toward your father. Then Will calls after you. \"Where do we pull?\" This morning you could have drawn every joint in that house with your eyes shut. Now you can't think of the name of a single piece of wood.",
+  "words": 58,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 2.5,
+  "gen_s": 83.0,
+  "dur_s": 15.6,
+  "sr": 24000,
+  "raw": "chunk-16-raw.wav"
+}

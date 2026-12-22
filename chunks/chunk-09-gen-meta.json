@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 9,
+  "text": "The two women stay with him. You and Will go back. While Will collects his hook, you go straight for the chest. There's a bang behind you. The wind's slammed the back door on a man's coat. You set him free and half a dozen people come tumbling in. Their passage opens onto the lane farther east. It's full of smoke.",
+  "words": 61,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 1.4,
+  "gen_s": 115.2,
+  "dur_s": 19.28,
+  "sr": 24000,
+  "raw": "chunk-09-raw.wav"
+}

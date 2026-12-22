@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 17,
+  "text": "Across the gap, a woman is throwing water on the roof of her house. She's looking straight at you. Behind you, a man swings his axe at a post you put in last winter. \"You'll be all day at that,\" you hear yourself say. You turn back. You show Will where the old house ends and the piece you added begins.",
+  "words": 61,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 2.0,
+  "gen_s": 82.4,
+  "dur_s": 17.76,
+  "sr": 24000,
+  "raw": "chunk-17-raw.wav"
+}

@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 22,
+  "text": "All around you people are making little rooms out of the things they've managed to carry. Your father wants the roll of blanket out from under his head. You ease it away, and his hair falls across the highest of those little cuts. You look down at his feet. \"What?\" he says. His good heel is a little short of the bottom of the door.",
+  "words": 65,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 2.4,
+  "gen_s": 101.9,
+  "dur_s": 17.44,
+  "sr": 24000,
+  "raw": "chunk-22-raw.wav"
+}

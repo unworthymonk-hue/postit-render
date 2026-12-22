@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 11,
+  "text": "Here comes the woman with the stool again. Only now she's empty-handed, and she's going the wrong way. You catch her by the sleeve. \"My blankets,\" she says. \"What are we going to sleep on?\" Behind her, a boy's coming back for a cage of birds. A thin line of smoke is creeping out between the boards above your bench.",
+  "words": 60,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 1.7,
+  "gen_s": 80.1,
+  "dur_s": 17.68,
+  "sr": 24000,
+  "raw": "chunk-11-raw.wav"
+}

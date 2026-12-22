@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 8,
+  "text": "\"We'll manage.\" Your father tugs at your apron. \"Get the chest.\" There's a saw in there you've only just paid for. Two planes. Chisels with handles worn smooth as spoons. Enough to earn your bread wherever you end up tonight. Between your apron and your knife hangs a key on a red cord. You close your hand around it. You promise him you'll bring it.",
+  "words": 65,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 1.7,
+  "gen_s": 2483.3,
+  "dur_s": 20.16,
+  "sr": 24000,
+  "raw": "chunk-08-raw.wav"
+}

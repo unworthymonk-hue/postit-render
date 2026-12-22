@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 18,
+  "text": "\"Give me a place on the rope.\" It takes a long time to do the damage. The first hook comes away with a strip of board. The second holds. You get both hands on the rope with the others and lean back till your heels begin to slip. Somewhere inside, a shelf gives way. You know by the sound that it's the one with all the little pots of nails.",
+  "words": 70,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 2.8,
+  "gen_s": 158.0,
+  "dur_s": 18.96,
+  "sr": 24000,
+  "raw": "chunk-18-raw.wav"
+}

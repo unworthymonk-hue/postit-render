@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 15,
+  "text": "Outside, the woman who wanted her blankets takes your corner. A man beside her takes Will's. They carry him away. The fellow who searched the court calls back that it's empty. You turn for the chest. Part of the ceiling over the bench comes down in a shower of sparks. There's fire across the floor between you and the back door.",
+  "words": 61,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 1.5,
+  "gen_s": 76.5,
+  "dur_s": 18.4,
+  "sr": 24000,
+  "raw": "chunk-15-raw.wav"
+}

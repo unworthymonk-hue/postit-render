@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 5,
+  "text": "He goes white around the mouth. You roll a spare blanket under his head and wait for him to nod. Then you lift. On the way out, one of the women looks back. You can see straight through the shop to the washing in the court. \"If the passage goes,\" she says, \"can we come through yours?\" \"Of course,\" you say.",
+  "words": 61,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 1.3,
+  "gen_s": 94.4,
+  "dur_s": 17.6,
+  "sr": 24000,
+  "raw": "chunk-05-raw.wav"
+}

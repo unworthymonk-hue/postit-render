@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 21,
+  "text": "\"I had hold of it,\" you say. He takes the key, still on its cord, and works a bit of dirt out of the teeth with his nail. Then he lets it go. Will and the two women help you lift the door again. It's dark by the time you find room to put him down in the fields.",
+  "words": 59,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 2.8,
+  "gen_s": 84.6,
+  "dur_s": 15.12,
+  "sr": 24000,
+  "raw": "chunk-21-raw.wav"
+}

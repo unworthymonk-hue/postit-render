@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 19,
+  "text": "For a moment, all you can think about is what a job it's going to be to sort them out. Then the front of the shop comes down into the lane. The roof falls in behind it. The chimney's standing. So is a piece of the back wall with a square of sky where the door used to be.",
+  "words": 59,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 2.4,
+  "gen_s": 76.5,
+  "dur_s": 15.2,
+  "sr": 24000,
+  "raw": "chunk-19-raw.wav"
+}

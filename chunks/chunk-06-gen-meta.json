@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 6,
+  "text": "It's an easy promise to make. Round the bend you set him down beside a stone wall, clear of the carts. Will picks a splinter out of his palm with his teeth while he tells you what the men are doing. There's open ground at the end of your row. They want to make that gap wider, to slow the fire down.",
+  "words": 62,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 2.8,
+  "gen_s": 2426.0,
+  "dur_s": 16.56,
+  "sr": 24000,
+  "raw": "chunk-06-raw.wav"
+}

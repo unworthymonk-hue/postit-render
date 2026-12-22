@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 23,
+  "text": "He pushes with his elbows till it's level. Then he starts to laugh. \"Go on, then.\" You press his hair flat with your thumb. With the point of your knife, you cut a short line into the wood. Your last mark is a good inch above his. \"How long have you known?\" \"Oh,\" he says. \"Years.\"",
+  "words": 56,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "1",
+  "load_s": 2.0,
+  "gen_s": 78.6,
+  "dur_s": 17.28,
+  "sr": 24000,
+  "raw": "chunk-23-raw.wav"
+}
