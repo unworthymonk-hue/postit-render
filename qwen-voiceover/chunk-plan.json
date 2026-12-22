@@ -1,0 +1,155 @@
+{
+  "source": "/home/hatch/workspace/user/files/RL-9681-Voiceover-R1_0_7103.txt",
+  "total_words": 1437,
+  "chunk_count": 23,
+  "chunks": [
+    {
+      "chunk": 1,
+      "words": 65,
+      "text": "A man with an iron hook wants to know the quickest way to pull your house down. You tell him to take the other end of the door. He laughs. Then he sees your father lying on the floor. It's the second of September, sixteen sixty-six. London's on fire. You're a carpenter, and the man who taught you the trade can't get to his feet.",
+      "status": "done",
+      "measurements": {
+        "duration_s": 20.48,
+        "wpm_script": 190,
+        "lufs": -16.0,
+        "true_peak": -0.77,
+        "pitch_median_hz": 94
+      },
+      "gen_s": 1216.0,
+      "load_s": 34.3,
+      "transcript": "A man with an iron hook wants to know the quickest way to pull your house down. You tell him to take the other end of the door. He laughs. Then he sees your father lying on the floor. It's the 2nd of September, 1666, London's on fire. You're a carpenter, and the man who taught you the trade can't get to his feet."
+    },
+    {
+      "chunk": 2,
+      "words": 61,
+      "text": "Your father broke his leg on Friday. You've been trying to hire a cart all morning. The last one went by piled high with chairs. A live goose rode on top. The man with the hook is Will, the cooper from across the lane. He takes the latch end. You take the hinge side. \"Mind the top one,\" your father says.",
+      "status": "pending"
+    },
+    {
+      "chunk": 3,
+      "words": 64,
+      "text": "You know. You hung it. You ease the iron loops up their pins. The top one sticks, just as he said it would. One good shove and the whole weight comes down into your hands. Along one edge there's a row of little cuts. Your father made one every birthday, with your back against the door and his thumb pressed hard into your hair.",
+      "status": "pending"
+    },
+    {
+      "chunk": 4,
+      "words": 63,
+      "text": "Every year you'd ask him the same question. \"Am I as tall as you?\" He'd look you over very carefully. \"Next year.\" You lay the door beside him. He's already up on his elbows, trying to move himself across. Two women from the court behind your shop come in to help. Between the four of you, you draw him across on his blanket.",
+      "status": "pending"
+    },
+    {
+      "chunk": 5,
+      "words": 61,
+      "text": "He goes white around the mouth. You roll a spare blanket under his head and wait for him to nod. Then you lift. On the way out, one of the women looks back. You can see straight through the shop to the washing in the court. \"If the passage goes,\" she says, \"can we come through yours?\" \"Of course,\" you say.",
+      "status": "pending"
+    },
+    {
+      "chunk": 6,
+      "words": 62,
+      "text": "It's an easy promise to make. Round the bend you set him down beside a stone wall, clear of the carts. Will picks a splinter out of his palm with his teeth while he tells you what the men are doing. There's open ground at the end of your row. They want to make that gap wider, to slow the fire down.",
+      "status": "pending"
+    },
+    {
+      "chunk": 7,
+      "words": 65,
+      "text": "They'll have to pull down houses to do it. Will wants to start with yours. The shop, the room you sleep in over it, the lot. Your roof isn't even smoking. You ask him to start at the other end. Will looks east. Men up there are coming down their ladders as fast as they can go. \"You can go with your father,\" Will says.",
+      "status": "pending"
+    },
+    {
+      "chunk": 8,
+      "words": 65,
+      "text": "\"We'll manage.\" Your father tugs at your apron. \"Get the chest.\" There's a saw in there you've only just paid for. Two planes. Chisels with handles worn smooth as spoons. Enough to earn your bread wherever you end up tonight. Between your apron and your knife hangs a key on a red cord. You close your hand around it. You promise him you'll bring it.",
+      "status": "pending"
+    },
+    {
+      "chunk": 9,
+      "words": 61,
+      "text": "The two women stay with him. You and Will go back. While Will collects his hook, you go straight for the chest. There's a bang behind you. The wind's slammed the back door on a man's coat. You set him free and half a dozen people come tumbling in. Their passage opens onto the lane farther east. It's full of smoke.",
+      "status": "pending"
+    },
+    {
+      "chunk": 10,
+      "words": 67,
+      "text": "You drag the chest across the floor to prop the back door open. You can take it out once they're through. The next woman through is carrying a stool with a pot of stew still sitting on it. You wave them round the bend, past your father, toward the fields outside the city wall. Will sends a man into the court to see how many are left.",
+      "status": "pending"
+    },
+    {
+      "chunk": 11,
+      "words": 60,
+      "text": "Here comes the woman with the stool again. Only now she's empty-handed, and she's going the wrong way. You catch her by the sleeve. \"My blankets,\" she says. \"What are we going to sleep on?\" Behind her, a boy's coming back for a cage of birds. A thin line of smoke is creeping out between the boards above your bench.",
+      "status": "pending"
+    },
+    {
+      "chunk": 12,
+      "words": 64,
+      "text": "You tell them nobody's going back for goods. The woman looks past your shoulder at the chest holding the door open. \"What's in that box, then?\" You start to tell her what a man can earn with a good set of tools. Then you remember what she does for a living. You've seen her sitting up half the night sewing those blankets by candlelight.",
+      "status": "pending"
+    },
+    {
+      "chunk": 13,
+      "words": 63,
+      "text": "You take half a step to let her through. Will puts an arm across the doorway. \"Wait,\" he says. An old man's coming across the court in his bed. His daughter's got one end. The man Will sent in has the other. The bed won't fit through your back door. You know what to do about that. You've done it once already today.",
+      "status": "pending"
+    },
+    {
+      "chunk": 14,
+      "words": 66,
+      "text": "They ease the bed back. You and Will slip through and each take a corner of the sheet at the old man's shoulders. His daughter and the other man take the corners at his feet. \"Hold tight,\" you tell him. He takes a fistful of your apron and hangs on. Your knee brushes the handle of the chest. It swings down and clicks against the wood.",
+      "status": "pending"
+    },
+    {
+      "chunk": 15,
+      "words": 61,
+      "text": "Outside, the woman who wanted her blankets takes your corner. A man beside her takes Will's. They carry him away. The fellow who searched the court calls back that it's empty. You turn for the chest. Part of the ceiling over the bench comes down in a shower of sparks. There's fire across the floor between you and the back door.",
+      "status": "pending"
+    },
+    {
+      "chunk": 16,
+      "words": 58,
+      "text": "Through the smoke you can just make out the little glint of brass. You start up the lane toward your father. Then Will calls after you. \"Where do we pull?\" This morning you could have drawn every joint in that house with your eyes shut. Now you can't think of the name of a single piece of wood.",
+      "status": "pending"
+    },
+    {
+      "chunk": 17,
+      "words": 61,
+      "text": "Across the gap, a woman is throwing water on the roof of her house. She's looking straight at you. Behind you, a man swings his axe at a post you put in last winter. \"You'll be all day at that,\" you hear yourself say. You turn back. You show Will where the old house ends and the piece you added begins.",
+      "status": "pending"
+    },
+    {
+      "chunk": 18,
+      "words": 70,
+      "text": "\"Give me a place on the rope.\" It takes a long time to do the damage. The first hook comes away with a strip of board. The second holds. You get both hands on the rope with the others and lean back till your heels begin to slip. Somewhere inside, a shelf gives way. You know by the sound that it's the one with all the little pots of nails.",
+      "status": "pending"
+    },
+    {
+      "chunk": 19,
+      "words": 59,
+      "text": "For a moment, all you can think about is what a job it's going to be to sort them out. Then the front of the shop comes down into the lane. The roof falls in behind it. The chimney's standing. So is a piece of the back wall with a square of sky where the door used to be.",
+      "status": "pending"
+    },
+    {
+      "chunk": 20,
+      "words": 61,
+      "text": "Across the open ground a man's beating at a patch of fire on his sill with his coat. You watch until he gets it out. A burning scrap sails over his head and lands somewhere you can't see. Will has to ask you twice to come away. At the bend, you kneel beside your father. He looks at your empty hands.",
+      "status": "pending"
+    },
+    {
+      "chunk": 21,
+      "words": 59,
+      "text": "\"I had hold of it,\" you say. He takes the key, still on its cord, and works a bit of dirt out of the teeth with his nail. Then he lets it go. Will and the two women help you lift the door again. It's dark by the time you find room to put him down in the fields.",
+      "status": "pending"
+    },
+    {
+      "chunk": 22,
+      "words": 65,
+      "text": "All around you people are making little rooms out of the things they've managed to carry. Your father wants the roll of blanket out from under his head. You ease it away, and his hair falls across the highest of those little cuts. You look down at his feet. \"What?\" he says. His good heel is a little short of the bottom of the door.",
+      "status": "pending"
+    },
+    {
+      "chunk": 23,
+      "words": 56,
+      "text": "He pushes with his elbows till it's level. Then he starts to laugh. \"Go on, then.\" You press his hair flat with your thumb. With the point of your knife, you cut a short line into the wood. Your last mark is a good inch above his. \"How long have you known?\" \"Oh,\" he says. \"Years.\"",
+      "status": "pending"
+    }
+  ]
+}
