@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 2,
+  "text": "Your father broke his leg on Friday. You've been trying to hire a cart all morning. The last one went by piled high with chairs. A live goose rode on top. The man with the hook is Will, the cooper from across the lane. He takes the latch end. You take the hinge side. \"Mind the top one,\" your father says.",
+  "words": 61,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "4",
+  "load_s": 2.8,
+  "gen_s": 175.3,
+  "dur_s": 18.24,
+  "sr": 24000,
+  "raw": "chunk-02-raw-take4.wav"
+}
