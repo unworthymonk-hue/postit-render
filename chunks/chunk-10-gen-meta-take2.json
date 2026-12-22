@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-Base",
+  "chunk": 10,
+  "text": "You drag the chest across the floor to prop the back door open. You can take it out once they're through. The next woman through is carrying a stool with a pot of stew still sitting on it. You wave them round the bend, past your father, toward the fields outside the city wall. Will sends a man into the court to see how many are left.",
+  "words": 67,
+  "settings": {
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "subtalker_temperature": 0.6,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 600
+  },
+  "x_vector_only_mode": false,
+  "single_continuous_take": true,
+  "attempt": "2",
+  "load_s": 2.7,
+  "gen_s": 103.8,
+  "dur_s": 18.56,
+  "sr": 24000,
+  "raw": "chunk-10-raw-take2.wav"
+}
