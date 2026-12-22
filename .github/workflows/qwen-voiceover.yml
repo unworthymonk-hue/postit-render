@@ -1,0 +1,97 @@
+name: qwen-voiceover
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".qwen-voiceover-trigger"
+
+permissions:
+  contents: write
+
+jobs:
+  config:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.parse.outputs.matrix }}
+      attempt: ${{ steps.parse.outputs.attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: parse
+        run: |
+          cat .qwen-voiceover-trigger
+          CHUNKS=$(grep -E '^chunks=' .qwen-voiceover-trigger | cut -d= -f2)
+          ATTEMPT=$(grep -E '^attempt=' .qwen-voiceover-trigger | cut -d= -f2)
+          python3 -c "import json,sys; print('matrix='+json.dumps([int(x) for x in sys.argv[1].split(',') if x]))" "$CHUNKS" >> "$GITHUB_OUTPUT"
+          echo "attempt=${ATTEMPT:-1}" >> "$GITHUB_OUTPUT"
+
+  chunk:
+    needs: config
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJSON(needs.config.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Cache HF model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: qwen3-tts-1.7b-base-v1
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchaudio==2.6.0
+          pip install qwen-tts==0.1.1 transformers==4.57.3 accelerate==1.12.0 soundfile==0.14.0
+      - name: Decode reference
+        working-directory: qwen-voiceover
+        run: base64 -d reference-excerpt.wav.b64 > reference-excerpt.wav && ls -lh reference-excerpt.wav
+      - name: Generate chunk
+        working-directory: qwen-voiceover
+        env:
+          HF_HUB_DISABLE_XET: "1"
+        run: |
+          time python gen_chunk.py ${{ matrix.chunk }} ${{ needs.config.outputs.attempt }}
+          ls -lh out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qwen-chunk-${{ matrix.chunk }}-a${{ needs.config.outputs.attempt }}
+          path: qwen-voiceover/out/
+          retention-days: 14
+
+  collect:
+    needs: [config, chunk]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qwen-chunk-*
+          path: incoming
+          merge-multiple: true
+      - name: Commit outputs to qwen-voiceover-output branch
+        run: |
+          ls -lh incoming/ || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin qwen-voiceover-output >/dev/null 2>&1; then
+            git fetch origin qwen-voiceover-output
+            git checkout -B qwen-voiceover-output origin/qwen-voiceover-output
+          else
+            git checkout --orphan qwen-voiceover-output
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          mkdir -p chunks
+          cp incoming/* chunks/ 2>/dev/null || true
+          ls -lh chunks/
+          git add chunks
+          git commit -m "Qwen voiceover chunks run ${{ github.run_id }} attempt ${{ needs.config.outputs.attempt }}" || echo "nothing to commit"
+          git push origin qwen-voiceover-output
